@@ -1006,6 +1006,13 @@
       </div>
       <div id="ceremonyBody" class="space-y-4"></div>
       <div id="ceremonyFooter" class="mt-6 flex flex-wrap justify-center gap-2.5">
+        <button id="ceremonyFinalizeSeriesBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span id="ceremonyFinalizeSeriesBtnLabel">大会を確定して賞金・参加費を個人収支へ反映</span>
+        </button>
+        <button id="ceremonyUnfinalizeSeriesBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-600 font-bold text-xs">
+          <span>確定を取り消す</span>
+        </button>
         <button id="ceremonyCopyTextBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 font-bold text-sm">
           <i data-lucide="copy" class="w-4 h-4"></i>
           <span>結果テキストをコピー</span>
@@ -1270,6 +1277,7 @@
             rounds: [],
             awards: {}
           },
+          finalizedSeries: {},
           history: INITIAL_2026_HISTORY.slice().reverse()
         };
       }
@@ -1296,6 +1304,9 @@
           }
           if (!parsed.seating || typeof parsed.seating !== 'object' || !parsed.seating.top) {
             parsed.seating = { top: '母', left: '父', right: '弟', bottom: '姉' };
+          }
+          if (!parsed.finalizedSeries || typeof parsed.finalizedSeries !== 'object') {
+            parsed.finalizedSeries = {};
           }
           if (Array.isArray(parsed.history)) {
             parsed.history.forEach(h => {
@@ -2746,6 +2757,9 @@
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-red-700 text-white">大会まとめ結果</span>
+                    ${state.finalizedSeries && state.finalizedSeries[seriesKey]
+                      ? '<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">賞金・参加費 確定済み</span>'
+                      : '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600">賞金 未確定</span>'}
                     <h2 class="text-xl font-black text-gray-900">${seriesKey}</h2>
                     <span class="text-xs font-semibold text-gray-500">${agg.dateRange}</span>
                   </div>
@@ -2933,15 +2947,13 @@
           `;
         }).join('');
 
-        // ①② Separate Prize & Entry Fee Pool Ledger (independent of score charts)
+        // ①② Separate Prize & Entry Fee Pool Ledger (per finalized tournament series only; never double-counted per Day)
         const prizeTotals = {};
         memberList.forEach(m => { prizeTotals[m] = { name: m, wonPrize: 0, wonEntryPool: 0, paidFee: 0, firsts: 0, seconds: 0 }; });
-        let prizeSessionsCount = 0;
-        datasets.forEach(t => {
-          if (!t.prizes) return;
-          prizeSessionsCount += 1;
-          const p = t.prizes;
-          t.members.forEach(m => {
+        const finalizedEntries = Object.values(state.finalizedSeries || {});
+        finalizedEntries.forEach(p => {
+          const pMembers = Array.isArray(p.members) && p.members.length ? p.members : memberList;
+          pMembers.forEach(m => {
             if (!prizeTotals[m]) prizeTotals[m] = { name: m, wonPrize: 0, wonEntryPool: 0, paidFee: 0, firsts: 0, seconds: 0 };
             prizeTotals[m].paidFee += p.entryFeePerPerson || 0;
           });
@@ -2959,10 +2971,11 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h2 class="text-base font-extrabold text-amber-950 flex items-center gap-2">
               <i data-lucide="coins" class="w-5 h-5 text-amber-600"></i>
-              <span>賞金・参加費の別枠収支（通常スコアとは分離）</span>
+              <span>賞金・参加費の別枠収支（総合確定済み大会のみ集計）</span>
             </h2>
-            <span class="text-xs font-bold text-amber-800">1位：優勝賞金 / 2位：参加費総額（集計対象 ${prizeSessionsCount}大会）</span>
+            <span class="text-xs font-bold text-amber-800">1位：優勝賞金 / 2位：参加費総額（確定済み ${finalizedEntries.length}大会）</span>
           </div>
+          ${finalizedEntries.length === 0 ? '<p class="text-xs text-amber-900/80 mb-3">大会の全日程が終わったら、「過去結果」または試合画面の「総合最終結果を出力」から大会を確定すると、1大会分としてここに反映されます。</p>' : ''}
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             ${prizeList.map(p => {
               const net = p.wonPrize + p.wonEntryPool - p.paidFee;
@@ -2970,7 +2983,7 @@
                 <div class="bg-white rounded-xl p-3 border border-amber-200">
                   <div class="flex items-center justify-between text-xs text-gray-500 mb-1">
                     <span class="font-extrabold text-gray-900">${p.name}</span>
-                    <span>🥇${p.firsts} / 🥈${p.seconds}</span>
+                    <span class="font-bold">1位:${p.firsts} / 2位:${p.seconds}</span>
                   </div>
                   <p class="text-lg font-black tabular-nums ${net >= 0 ? 'text-emerald-700' : 'text-red-600'}">${net >= 0 ? '+' : '-'}¥${Math.abs(net).toLocaleString()}</p>
                   <p class="text-[11px] text-gray-500 mt-1">受取¥${(p.wonPrize + p.wonEntryPool).toLocaleString()} / 参加費¥${p.paidFee.toLocaleString()}</p>
@@ -3368,15 +3381,6 @@
               const today = new Date();
               const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
               const standings = computeMatchBalances(state.members, state.activeMatch.rounds);
-              const entryFee = state.rules.entryFee || 0;
-              const champPrize = state.rules.championPrize || 0;
-              const prizeRecord = {
-                entryFeePerPerson: entryFee,
-                totalEntryPool: entryFee * state.members.length,
-                championPrize: champPrize,
-                firstPlace: standings[0] ? standings[0].name : null,
-                secondPlace: standings[1] ? standings[1].name : null
-              };
               const savedTournament = {
                 id: 't-' + Date.now(),
                 title: state.activeMatch.title || `${today.getFullYear()}年 花札大会 Day1`,
@@ -3386,7 +3390,7 @@
                 isInterim: true,
                 members: [...state.members],
                 rounds: [...state.activeMatch.rounds],
-                prizes: prizeRecord,
+                prizes: null,
                 awards: JSON.parse(JSON.stringify(state.activeMatch.awards || {}))
               };
               state.history.unshift(savedTournament);
@@ -3424,6 +3428,8 @@
           document.getElementById('ceremonyBadgeText').textContent = '中間報告（Day結果）';
           document.getElementById('ceremonyTitle').textContent = `${tournament.title} 中間報告`;
           document.getElementById('ceremonyCopyTextBtn').classList.add('hidden');
+          document.getElementById('ceremonyFinalizeSeriesBtn').classList.add('hidden');
+          document.getElementById('ceremonyUnfinalizeSeriesBtn').classList.add('hidden');
           document.getElementById('ceremonyOpenFinalBtn').classList.remove('hidden');
 
           const dayAwardsHtml = state.rules.awardsEnabled
@@ -3488,10 +3494,16 @@
           latestCeremonySeriesKey = seriesKey;
           latestCeremonyCopyText = buildSeriesCopyText(agg);
 
-          document.getElementById('ceremonyBadgeText').textContent = '大会総合 最終結果';
+          const isFinalized = Boolean(state.finalizedSeries && state.finalizedSeries[seriesKey]);
+          document.getElementById('ceremonyBadgeText').textContent = isFinalized ? '大会総合 最終結果（賞金・参加費 確定済み）' : '大会総合 最終結果（プレビュー）';
           document.getElementById('ceremonyTitle').textContent = `${seriesKey} 総合結果発表！`;
           document.getElementById('ceremonyCopyTextBtn').classList.remove('hidden');
           document.getElementById('ceremonyOpenFinalBtn').classList.add('hidden');
+          document.getElementById('ceremonyFinalizeSeriesBtn').classList.remove('hidden');
+          document.getElementById('ceremonyFinalizeSeriesBtnLabel').textContent = isFinalized
+            ? '最新順位で確定内容を更新'
+            : '大会を確定して賞金・参加費を個人収支へ反映';
+          document.getElementById('ceremonyUnfinalizeSeriesBtn').classList.toggle('hidden', !isFinalized);
 
           const awardsHtml = state.rules.awardsEnabled
             ? `
@@ -3777,6 +3789,41 @@
 
         document.getElementById('ceremonyOpenFinalBtn').addEventListener('click', () => {
           if (latestCeremonySeriesKey) showSeriesFinalModal(latestCeremonySeriesKey);
+        });
+
+        document.getElementById('ceremonyFinalizeSeriesBtn').addEventListener('click', () => {
+          if (!latestCeremonySeriesKey) return;
+          const seriesSessions = state.history.filter(h => getSeriesKey(h.title, h.date) === latestCeremonySeriesKey);
+          if (seriesSessions.length === 0) return;
+          const agg = aggregateTournamentSeries(latestCeremonySeriesKey, seriesSessions);
+          const today = new Date();
+          const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+          if (!state.finalizedSeries) state.finalizedSeries = {};
+          state.finalizedSeries[latestCeremonySeriesKey] = {
+            seriesKey: latestCeremonySeriesKey,
+            finalizedAt: dateStr,
+            members: [...agg.members],
+            entryFeePerPerson: agg.prizes.entryFeePerPerson,
+            totalEntryPool: agg.prizes.totalEntryPool,
+            championPrize: agg.prizes.championPrize,
+            firstPlace: agg.prizes.firstPlace,
+            secondPlace: agg.prizes.secondPlace
+          };
+          saveState();
+          renderHistory();
+          if (currentView === 'stats') renderStats();
+          showSeriesFinalModal(latestCeremonySeriesKey);
+          showToast(`「${latestCeremonySeriesKey}」を確定し、賞金・参加費を個人収支へ反映しました！`);
+        });
+
+        document.getElementById('ceremonyUnfinalizeSeriesBtn').addEventListener('click', () => {
+          if (!latestCeremonySeriesKey || !state.finalizedSeries) return;
+          delete state.finalizedSeries[latestCeremonySeriesKey];
+          saveState();
+          renderHistory();
+          if (currentView === 'stats') renderStats();
+          showSeriesFinalModal(latestCeremonySeriesKey);
+          showToast(`「${latestCeremonySeriesKey}」の賞金・参加費確定を取り消しました`);
         });
 
         document.getElementById('ceremonyCopyTextBtn').addEventListener('click', () => {
