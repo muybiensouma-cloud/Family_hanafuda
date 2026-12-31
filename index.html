@@ -8,7 +8,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <script src="./data_2026.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
 
@@ -348,6 +347,65 @@
           </form>
           <div id="homeMemoList" class="space-y-2"></div>
         </div>
+
+        <!-- ④ Seating Order Roulette (Bottom of Home) -->
+        <div class="mt-6 bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-gray-900 flex items-center gap-2">
+                <i data-lucide="shuffle" class="w-5 h-5 text-green-700"></i>
+                <span>席順チェンジ・ルーレット</span>
+              </h2>
+              <p class="text-xs text-gray-500 mt-0.5">テーブルを囲む4人の席順をルーレットでシャッフルできます（現在の席順は自動保存）</p>
+            </div>
+            <button id="resetSeatingBtn" type="button" class="text-xs font-bold text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-colors">
+              初期席順に戻す
+            </button>
+          </div>
+
+          <div class="max-w-lg mx-auto py-3">
+            <!-- Top Seat -->
+            <div class="flex flex-col items-center mb-3">
+              <span class="text-[11px] font-bold text-gray-400 mb-1">上</span>
+              <div id="seat-top" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-slate-800 bg-white flex items-center justify-center text-lg sm:text-xl font-black text-slate-900 shadow-sm transition-all duration-150">母</div>
+            </div>
+
+            <!-- Middle Row: Left Seat + Table + Right Seat -->
+            <div class="flex items-center justify-center gap-3 sm:gap-6">
+              <div class="flex flex-col items-center shrink-0">
+                <span class="text-[11px] font-bold text-gray-400 mb-1">左</span>
+                <div id="seat-left" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-slate-800 bg-white flex items-center justify-center text-lg sm:text-xl font-black text-slate-900 shadow-sm transition-all duration-150">父</div>
+              </div>
+
+              <div class="flex-1 max-w-[260px] h-28 sm:h-36 rounded-3xl border-2 border-slate-800 bg-gradient-to-br from-emerald-50 to-green-50 flex flex-col items-center justify-center px-3 text-center shadow-inner">
+                <span class="text-xs font-extrabold text-emerald-900 tracking-wide">花札テーブル</span>
+                <span id="seatingStatusLabel" class="text-[11px] font-semibold text-emerald-700 mt-1">現在の席順</span>
+              </div>
+
+              <div class="flex flex-col items-center shrink-0">
+                <span class="text-[11px] font-bold text-gray-400 mb-1">右</span>
+                <div id="seat-right" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-slate-800 bg-white flex items-center justify-center text-lg sm:text-xl font-black text-slate-900 shadow-sm transition-all duration-150">弟</div>
+              </div>
+            </div>
+
+            <!-- Bottom Seat -->
+            <div class="flex flex-col items-center mt-3">
+              <div id="seat-bottom" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-slate-800 bg-white flex items-center justify-center text-lg sm:text-xl font-black text-slate-900 shadow-sm transition-all duration-150">姉</div>
+              <span class="text-[11px] font-bold text-gray-400 mt-1">下</span>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer">
+              <input id="seatingDerangementToggle" type="checkbox" checked class="rounded text-green-600 focus:ring-green-500" />
+              <span>全員が別の席に移動する（完全席替え）</span>
+            </label>
+            <button id="spinSeatingRouletteBtn" type="button" class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-extrabold text-sm shadow-sm transition-all active:scale-95">
+              <i data-lucide="dices" class="w-4 h-4"></i>
+              <span>席順ルーレットを回す</span>
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -363,8 +421,12 @@
             試合をリセット
           </button>
           <button id="finishMatchBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors">
+            <i data-lucide="flag" class="w-4 h-4"></i>
+            <span>今日の記録を確定（中間報告）</span>
+          </button>
+          <button id="openSeriesFinalFromMatchBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-bold shadow-sm transition-colors">
             <i data-lucide="trophy" class="w-4 h-4"></i>
-            <span>その日の大会終了・表彰</span>
+            <span>大会まとめ結果出力</span>
           </button>
         </div>
       </div>
@@ -393,10 +455,14 @@
 
       <!-- Match Header Controls -->
       <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm mb-6">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label for="matchTitleInput" class="block text-xs font-bold text-gray-600 mb-1">大会名</label>
+            <label for="matchTitleInput" class="block text-xs font-bold text-gray-600 mb-1">大会名（Day付き推奨）</label>
             <input id="matchTitleInput" type="text" class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-green-500 outline-none" placeholder="例: 2027年 新春花札大会 Day1" />
+          </div>
+          <div>
+            <label for="matchPointRateInput" class="block text-xs font-bold text-gray-600 mb-1">このDayのポイント換算レート（×円/pt）</label>
+            <input id="matchPointRateInput" type="number" min="0.1" step="0.5" class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm font-medium tabular-nums focus:ring-2 focus:ring-green-500 outline-none" placeholder="例: 1 や 5" />
           </div>
           <div>
             <label for="matchRateInput" class="block text-xs font-bold text-gray-600 mb-1">1対1用レート (1文あたり / pt・円)</label>
@@ -928,18 +994,26 @@
     </div>
   </div>
 
-  <!-- End-of-Day Ceremony & Mario-Party Awards Modal -->
+  <!-- Interim Report & Tournament Final Summary Modal -->
   <div id="ceremonyModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="text-center mb-5">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black mb-2">
+        <span id="ceremonyBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black mb-2">
           <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
-          <span>本日の花札大会 閉幕！</span>
+          <span id="ceremonyBadgeText">大会総合 最終結果</span>
         </span>
         <h3 id="ceremonyTitle" class="text-2xl font-black text-gray-900">結果発表＆表彰式</h3>
       </div>
       <div id="ceremonyBody" class="space-y-4"></div>
-      <div class="mt-6 flex justify-center">
+      <div id="ceremonyFooter" class="mt-6 flex flex-wrap justify-center gap-2.5">
+        <button id="ceremonyCopyTextBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 font-bold text-sm">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>結果テキストをコピー</span>
+        </button>
+        <button id="ceremonyOpenFinalBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">
+          <i data-lucide="trophy" class="w-4 h-4"></i>
+          <span>この大会の総合最終結果を出力</span>
+        </button>
         <button id="ceremonyCloseBtn" type="button" class="px-6 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm shadow-sm">
           過去結果を見る
         </button>
@@ -950,6 +1024,7 @@
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+  <script src="./data_2026.js"></script>
   <script>
     (function () {
       const STORAGE_KEY = 'family_hanafuda_v2';
@@ -1151,7 +1226,7 @@
         `
       };
 
-      const INITIAL_2026_HISTORY = window.INITIAL_2026_HISTORY || [];
+      const INITIAL_2026_HISTORY = window.FAMILY_HANAFUDA_DATA_2026 || [];
 
       function createDefaultState() {
         return {
@@ -1179,9 +1254,16 @@
             armedMultiplier: 1,
             history: []
           },
+          seating: {
+            top: '母',
+            left: '父',
+            right: '弟',
+            bottom: '姉'
+          },
           activeMatch: {
             title: '2027年 新春花札大会 Day1',
             rate: 10,
+            pointRate: 1,
             payMode: '1v1',
             inputMode: '3p',
             active3: ['父', '母', '姉'],
@@ -1209,6 +1291,19 @@
           if (!parsed.customCardImages || typeof parsed.customCardImages !== 'object') parsed.customCardImages = {};
           if (!parsed.crestStyle) parsed.crestStyle = 'sagarifuji';
           if (!parsed.activeMatch.inputMode) parsed.activeMatch.inputMode = '3p';
+          if (typeof parsed.activeMatch.pointRate !== 'number' || !Number.isFinite(parsed.activeMatch.pointRate) || parsed.activeMatch.pointRate <= 0) {
+            parsed.activeMatch.pointRate = 1;
+          }
+          if (!parsed.seating || typeof parsed.seating !== 'object' || !parsed.seating.top) {
+            parsed.seating = { top: '母', left: '父', right: '弟', bottom: '姉' };
+          }
+          if (Array.isArray(parsed.history)) {
+            parsed.history.forEach(h => {
+              if (typeof h.pointRate !== 'number' || !Number.isFinite(h.pointRate) || h.pointRate <= 0) {
+                h.pointRate = 1;
+              }
+            });
+          }
           if (!Array.isArray(parsed.activeMatch.active3) || parsed.activeMatch.active3.length < 3) {
             parsed.activeMatch.active3 = parsed.members.slice(0, 3);
           }
@@ -1238,6 +1333,10 @@
       let currentCardFilter = 'all';
       let selectedAwardPlayer = state.members[0] || '父';
       let pendingCardUploadKey = null;
+      let isSpinningSeating = false;
+      let seatingRouletteTimerId = null;
+      let latestCeremonyCopyText = '';
+      let latestCeremonySeriesKey = '';
 
       // ---------- Weighted Gacha Probability Distribution (5x step, lower-heavy mean ~25% of max) ----------
       function snapToFive(val, fallback) {
@@ -1512,6 +1611,7 @@
 
         renderHanafuda48();
         renderHomeMemos();
+        renderSeatingRoulette();
       }
 
       function updateHomePrizePreview() {
@@ -1602,6 +1702,292 @@
           });
         });
         if (window.lucide) window.lucide.createIcons();
+      }
+
+      // ---------- Home: Seating Roulette ----------
+      const SEAT_KEYS = ['top', 'right', 'bottom', 'left'];
+      const DEFAULT_SEATING = { top: '母', left: '父', right: '弟', bottom: '姉' };
+
+      function getNormalizedSeating() {
+        const s = state.seating || DEFAULT_SEATING;
+        const m = state.members.length >= 4 ? state.members.slice(0, 4) : ['父', '母', '姉', '弟'];
+        const vals = SEAT_KEYS.map(k => s[k]).filter(Boolean);
+        if (vals.length === 4 && new Set(vals).size === 4) {
+          return { top: s.top, right: s.right, bottom: s.bottom, left: s.left };
+        }
+        return { top: m[1] || '母', left: m[0] || '父', right: m[3] || '弟', bottom: m[2] || '姉' };
+      }
+
+      function renderSeatingRoulette(tempSeating, highlightKey) {
+        const current = tempSeating || getNormalizedSeating();
+        SEAT_KEYS.forEach(k => {
+          const el = document.getElementById(`seat-${k}`);
+          if (!el) return;
+          el.textContent = current[k] || '-';
+          if (highlightKey === k) {
+            el.className = 'w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-amber-500 bg-amber-100 flex items-center justify-center text-lg sm:text-xl font-black text-amber-950 shadow-md scale-110 transition-all duration-150';
+          } else if (tempSeating) {
+            el.className = 'w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-green-600 bg-green-50 flex items-center justify-center text-lg sm:text-xl font-black text-green-950 shadow-sm transition-all duration-150';
+          } else {
+            el.className = 'w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-slate-800 bg-white flex items-center justify-center text-lg sm:text-xl font-black text-slate-900 shadow-sm transition-all duration-150';
+          }
+        });
+      }
+
+      function generateNextSeating(current, requireDerangement) {
+        const members = SEAT_KEYS.map(k => current[k]);
+        const perms = [];
+        function permute(arr, idx) {
+          if (idx === arr.length) {
+            perms.push(arr.slice());
+            return;
+          }
+          for (let i = idx; i < arr.length; i++) {
+            [arr[idx], arr[i]] = [arr[i], arr[idx]];
+            permute(arr, idx + 1);
+            [arr[idx], arr[i]] = [arr[i], arr[idx]];
+          }
+        }
+        permute(members.slice(), 0);
+        const candidates = perms.filter(p => {
+          if (requireDerangement) {
+            return p.every((name, i) => name !== members[i]);
+          }
+          return p.some((name, i) => name !== members[i]);
+        });
+        const chosen = candidates.length
+          ? candidates[Math.floor(Math.random() * candidates.length)]
+          : members;
+        const result = {};
+        SEAT_KEYS.forEach((k, i) => { result[k] = chosen[i]; });
+        return result;
+      }
+
+      function spinSeatingRoulette() {
+        if (isSpinningSeating) return;
+        isSpinningSeating = true;
+        if (seatingRouletteTimerId) clearTimeout(seatingRouletteTimerId);
+
+        const current = getNormalizedSeating();
+        const derangeEl = document.getElementById('seatingDerangementToggle');
+        const requireDerangement = derangeEl ? derangeEl.checked : true;
+        const finalSeating = generateNextSeating(current, requireDerangement);
+        const statusEl = document.getElementById('seatingStatusLabel');
+        const btnEl = document.getElementById('spinSeatingRouletteBtn');
+        if (statusEl) statusEl.textContent = 'シャッフル中...';
+        if (btnEl) btnEl.disabled = true;
+
+        const totalSteps = 16;
+        let step = 0;
+
+        function tick() {
+          step++;
+          if (step < totalSteps) {
+            const temp = generateNextSeating(current, false);
+            const hl = SEAT_KEYS[step % SEAT_KEYS.length];
+            renderSeatingRoulette(temp, hl);
+            const delay = 55 + Math.floor((step / totalSteps) * 145);
+            seatingRouletteTimerId = setTimeout(tick, delay);
+          } else {
+            state.seating = finalSeating;
+            saveState();
+            renderSeatingRoulette(finalSeating, null);
+            if (statusEl) {
+              statusEl.textContent = `決定！ 上:${finalSeating.top} / 左:${finalSeating.left} / 右:${finalSeating.right} / 下:${finalSeating.bottom}`;
+            }
+            if (btnEl) btnEl.disabled = false;
+            isSpinningSeating = false;
+            seatingRouletteTimerId = null;
+            showToast(`新しい席順が決定しました！（上:${finalSeating.top}・左:${finalSeating.left}・右:${finalSeating.right}・下:${finalSeating.bottom}）`);
+          }
+        }
+        tick();
+      }
+
+      // ---------- Tournament Series Grouping & Aggregation Helpers ----------
+      function getSeriesKey(title, dateStr) {
+        const raw = (title || '').trim();
+        if (!raw) {
+          const yr = (dateStr || '').slice(0, 4) || new Date().getFullYear();
+          return `${yr}年 花札大会`;
+        }
+        const stripped = raw
+          .replace(/[\s　]*(?:Day\s*\d+|DAY\s*\d+|day\s*\d+|\d+日目)(?:[\s　]*(?:前半|後半|第?\d+部))?[\s　]*$/i, '')
+          .replace(/[\s　]*(?:前半|後半)[\s　]*$/, '')
+          .trim();
+        return stripped || raw;
+      }
+
+      function advanceNextDayTitle(currentTitle) {
+        const raw = (currentTitle || '').trim();
+        const m = raw.match(/(Day\s*)(\d+)/i);
+        if (m) {
+          return raw.replace(/(Day\s*)(\d+)/i, (_, prefix, num) => `${prefix}${Number(num) + 1}`);
+        }
+        const mJp = raw.match(/(\d+)(日目)/);
+        if (mJp) {
+          return raw.replace(/(\d+)(日目)/, (_, num, suffix) => `${Number(num) + 1}${suffix}`);
+        }
+        return raw ? `${raw} Day2` : `${new Date().getFullYear()}年 花札大会 Day2`;
+      }
+
+      function getSessionPointRate(session) {
+        const r = Number(session && session.pointRate);
+        return Number.isFinite(r) && r > 0 ? r : 1;
+      }
+
+      function formatConvertedPoints(val) {
+        const rounded = Math.round(val * 10) / 10;
+        const sign = rounded > 0 ? '+' : '';
+        return `${sign}${rounded.toLocaleString()}`;
+      }
+
+      function aggregateTournamentSeries(seriesKey, sessions) {
+        const ordered = sessions.slice().reverse();
+        const memberSet = new Set(state.members);
+        ordered.forEach(s => (s.members || []).forEach(m => memberSet.add(m)));
+        const members = Array.from(memberSet);
+
+        const scoreTotals = {};
+        const winTotals = {};
+        const convertedTotals = {};
+        const awardTotals = {};
+        members.forEach(m => {
+          scoreTotals[m] = 0;
+          winTotals[m] = 0;
+          convertedTotals[m] = 0;
+          awardTotals[m] = {};
+          AWARD_TYPES.forEach(a => { awardTotals[m][a.id] = 0; });
+        });
+
+        let totalRounds = 0;
+        const daySummaries = ordered.map(s => {
+          const st = computeMatchBalances(s.members || members, s.rounds || []);
+          const pRate = getSessionPointRate(s);
+          totalRounds += (s.rounds || []).length;
+          const byMember = {};
+          st.forEach(item => {
+            byMember[item.name] = item.score;
+            scoreTotals[item.name] = (scoreTotals[item.name] || 0) + item.score;
+            winTotals[item.name] = (winTotals[item.name] || 0) + item.wins;
+            convertedTotals[item.name] = (convertedTotals[item.name] || 0) + (item.score * pRate);
+          });
+          if (s.awards) {
+            Object.entries(s.awards).forEach(([mem, map]) => {
+              if (!awardTotals[mem]) awardTotals[mem] = {};
+              Object.entries(map || {}).forEach(([aid, cnt]) => {
+                awardTotals[mem][aid] = (awardTotals[mem][aid] || 0) + (Number(cnt) || 0);
+              });
+            });
+          }
+          return {
+            session: s,
+            standings: st,
+            byMember,
+            pointRate: pRate
+          };
+        });
+
+        const standings = members.map(name => ({
+          name,
+          score: scoreTotals[name] || 0,
+          wins: winTotals[name] || 0,
+          converted: convertedTotals[name] || 0
+        })).sort((a, b) => b.score - a.score);
+
+        const entryFee = state.rules.entryFee || 0;
+        const champPrize = state.rules.championPrize || 0;
+        const prizes = {
+          entryFeePerPerson: entryFee,
+          totalEntryPool: entryFee * members.length,
+          championPrize: champPrize,
+          firstPlace: standings[0] ? standings[0].name : null,
+          secondPlace: standings[1] ? standings[1].name : null
+        };
+
+        const dates = ordered.map(s => s.date).filter(Boolean).sort();
+        const dateRange = dates.length > 1 && dates[0] !== dates[dates.length - 1]
+          ? `${dates[0]} 〜 ${dates[dates.length - 1]}`
+          : (dates[0] || '');
+
+        return {
+          seriesKey,
+          members,
+          orderedSessions: ordered,
+          daySummaries,
+          totalRounds,
+          standings,
+          awardTotals,
+          prizes,
+          dateRange
+        };
+      }
+
+      function renderAwardsCardsHtml(members, awardsObj, emptyMsg) {
+        if (!state.rules.awardsEnabled) return '';
+        const winners = AWARD_TYPES.map(a => {
+          let best = [], maxV = 0;
+          members.forEach(mem => {
+            const v = (awardsObj && awardsObj[mem] && awardsObj[mem][a.id]) || 0;
+            if (v > maxV) { maxV = v; best = [mem]; }
+            else if (v > 0 && v === maxV) best.push(mem);
+          });
+          if (maxV === 0) return '';
+          return `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-gray-200 border-l-4 ${a.accent.split(' ')[0]}">
+              <div>
+                <p class="text-xs font-black text-gray-900">${a.title}</p>
+                <p class="text-[11px] text-gray-500">${a.label} 最多記録</p>
+              </div>
+              <div class="text-right">
+                <p class="text-sm font-black text-gray-900">${best.join('・')}</p>
+                <p class="text-xs font-bold text-red-700 tabular-nums">${maxV}${a.unit}</p>
+              </div>
+            </div>
+          `;
+        }).filter(Boolean);
+        return winners.length
+          ? `<div class="space-y-2">${winners.join('')}</div>`
+          : `<p class="text-xs text-gray-500">${emptyMsg}</p>`;
+      }
+
+      function buildSeriesCopyText(agg) {
+        const lines = [];
+        lines.push(`【${agg.seriesKey} 総合最終結果】`);
+        lines.push(`日程: ${agg.dateRange} / 全${agg.orderedSessions.length}日程・全${agg.totalRounds}回戦`);
+        lines.push('');
+        lines.push('■ 総合スコア順位');
+        agg.standings.forEach((s, i) => {
+          lines.push(`${i + 1}位 ${s.name}: ${formatSignedScore(s.score)} pt`);
+        });
+        lines.push('');
+        lines.push('■ ポイント換算（Day別レート反映・別枠）');
+        const rateDesc = agg.daySummaries.map(d => `${d.session.title.replace(agg.seriesKey, '').trim() || d.session.title}: ×${d.pointRate}`).join(' / ');
+        lines.push(`適用レート: ${rateDesc}`);
+        agg.standings.forEach(s => {
+          lines.push(`${s.name}: ${formatConvertedPoints(s.converted)} 円(換算)`);
+        });
+        lines.push('');
+        lines.push('■ 賞金・参加費配当（別枠）');
+        lines.push(`1位 優勝賞金: ${agg.prizes.firstPlace || '-'}（¥${agg.prizes.championPrize.toLocaleString()}）`);
+        lines.push(`2位 参加費プール: ${agg.prizes.secondPlace || '-'}（¥${agg.prizes.totalEntryPool.toLocaleString()}）`);
+        if (state.rules.awardsEnabled) {
+          const awLines = AWARD_TYPES.map(a => {
+            let best = [], maxV = 0;
+            agg.members.forEach(mem => {
+              const v = (agg.awardTotals[mem] && agg.awardTotals[mem][a.id]) || 0;
+              if (v > maxV) { maxV = v; best = [mem]; }
+              else if (v > 0 && v === maxV) best.push(mem);
+            });
+            return maxV > 0 ? `${a.title}: ${best.join('・')}（${maxV}${a.unit}）` : '';
+          }).filter(Boolean);
+          if (awLines.length) {
+            lines.push('');
+            lines.push('■ 大会総合アワード表彰');
+            awLines.forEach(l => lines.push(l));
+          }
+        }
+        return lines.join('\n');
       }
 
       // ---------- Match: 3-Player Auto Rotation Helpers ----------
@@ -1767,6 +2153,8 @@
         }
 
         document.getElementById('matchTitleInput').value = m.title;
+        const pRateEl = document.getElementById('matchPointRateInput');
+        if (pRateEl) pRateEl.value = getSessionPointRate(m);
         document.getElementById('matchRateInput').value = m.rate;
         document.getElementById('matchPayModeSelect').value = m.payMode;
         document.getElementById('overSevenDoubleCheck').checked = state.rules.overSevenDouble;
@@ -2228,79 +2616,231 @@
           container.innerHTML = `
             <div class="bg-white rounded-2xl border border-gray-200 p-10 text-center text-gray-500">
               <p class="font-bold text-base mb-1">該当する大会結果がありません</p>
-              <p class="text-sm">「試合」タブで対局を記録して保存すると、ここに履歴が追加されます。</p>
+              <p class="text-sm">「試合」タブで対局を記録して保存すると、ここに中間報告と大会まとめ結果が追加されます。</p>
             </div>
           `;
           return;
         }
 
-        container.innerHTML = filtered.map(t => {
-          const standings = computeMatchBalances(t.members, t.rounds);
-          const champ = standings[0];
-          const isExpanded = expandedHistoryIds.has(t.id);
+        const seriesOrder = [];
+        const seriesMap = {};
+        filtered.forEach(t => {
+          const key = getSeriesKey(t.title, t.date);
+          if (!seriesMap[key]) {
+            seriesMap[key] = [];
+            seriesOrder.push(key);
+          }
+          seriesMap[key].push(t);
+        });
+
+        container.innerHTML = seriesOrder.map(seriesKey => {
+          const groupSessions = seriesMap[seriesKey];
+          const agg = aggregateTournamentSeries(seriesKey, groupSessions);
+          const awardsBlock = renderAwardsCardsHtml(agg.members, agg.awardTotals, 'この大会のアワード記録はまだありません。');
+
+          const dayCardsHtml = groupSessions.map(t => {
+            const standings = computeMatchBalances(t.members, t.rounds);
+            const champ = standings[0];
+            const isExpanded = expandedHistoryIds.has(t.id);
+            const pRate = getSessionPointRate(t);
+            const hasDayAwards = state.rules.awardsEnabled && t.awards && Object.values(t.awards).some(m => Object.values(m || {}).some(v => Number(v) > 0));
+            return `
+              <article class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-2xs">
+                <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-gray-100">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">中間報告</span>
+                      <h3 class="text-base sm:text-lg font-extrabold text-gray-900">${t.title}</h3>
+                      <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">${t.date}</span>
+                      <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-green-50 text-green-700">${t.rounds.length}回戦</span>
+                    </div>
+                    ${champ ? `<p class="text-xs text-amber-700 font-bold mt-1.5 flex items-center gap-1"><i data-lucide="crown" class="w-3.5 h-3.5"></i> この日のトップ：${champ.name}（${formatSignedScore(champ.score)}）</p>` : ''}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label class="inline-flex items-center gap-1 text-xs font-bold text-gray-600 bg-gray-50 border border-gray-200 px-2.5 py-1 rounded-lg">
+                      <span>Dayレート ×</span>
+                      <input type="number" min="0.1" step="0.5" value="${pRate}" data-session-point-rate="${t.id}" class="w-14 bg-white border border-gray-300 rounded px-1.5 py-0.5 text-xs font-black text-gray-900 tabular-nums text-right" />
+                    </label>
+                    <button type="button" data-open-interim="${t.id}" class="text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1.5 rounded-lg transition-colors">
+                      中間報告を見る
+                    </button>
+                    <button type="button" data-toggle-detail="${t.id}" class="text-xs font-bold text-green-800 bg-green-50 hover:bg-green-100 px-2.5 py-1.5 rounded-lg transition-colors">
+                      ${isExpanded ? '詳細を閉じる' : `全${t.rounds.length}回戦の詳細`}
+                    </button>
+                    <button type="button" data-delete-history="${t.id}" class="text-xs font-semibold text-gray-400 hover:text-red-600 px-2 py-1 rounded-lg transition-colors">
+                      削除
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3">
+                  ${standings.map((s, idx) => {
+                    const color = s.score > 0 ? 'text-emerald-700' : s.score < 0 ? 'text-red-600' : 'text-gray-700';
+                    return `
+                      <div class="rounded-xl bg-gray-50 p-2.5 border border-gray-100">
+                        <div class="flex items-center justify-between text-[11px] text-gray-500 mb-0.5">
+                          <span class="font-bold">${idx + 1}位</span>
+                          <span>+${s.wins}回</span>
+                        </div>
+                        <p class="font-bold text-sm text-gray-900">${s.name}</p>
+                        <p class="text-sm font-extrabold tabular-nums ${color}">${formatSignedScore(s.score)}</p>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Separate Day Point-Rate Conversion Box -->
+                <div class="mt-3 rounded-xl bg-slate-50 border border-slate-200 p-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <span class="text-[11px] font-extrabold text-slate-700">ポイント換算（別枠・このDayレート ×${pRate}）</span>
+                    <span class="text-[11px] text-slate-500">Dayごとにレート変更可</span>
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    ${standings.map(s => {
+                      const conv = s.score * pRate;
+                      const cls = conv > 0 ? 'text-emerald-700' : conv < 0 ? 'text-red-600' : 'text-gray-700';
+                      return `<div class="bg-white rounded-lg px-2.5 py-1.5 border border-slate-200 flex items-center justify-between"><span class="font-bold text-gray-700">${s.name}</span><span class="font-black tabular-nums ${cls}">${formatConvertedPoints(conv)}円</span></div>`;
+                    }).join('')}
+                  </div>
+                </div>
+
+                ${hasDayAwards ? `
+                  <div class="mt-3 pt-3 border-t border-gray-100">
+                    <p class="text-[11px] font-extrabold text-gray-600 mb-2">このDayのアワード記録（中間）</p>
+                    ${renderAwardsCardsHtml(t.members, t.awards, '')}
+                  </div>
+                ` : ''}
+
+                ${isExpanded ? `
+                  <div class="mt-4 pt-4 border-t border-gray-100 overflow-x-auto">
+                    <table class="w-full text-xs text-right tabular-nums">
+                      <thead>
+                        <tr class="text-gray-500 border-b border-gray-200">
+                          <th class="text-left py-2 pr-3">回戦</th>
+                          ${t.members.map(m => `<th class="py-2 px-2">${m}</th>`).join('')}
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-gray-100">
+                        ${t.rounds.map((r, i) => `
+                          <tr class="hover:bg-gray-50">
+                            <td class="text-left py-1.5 pr-3 font-semibold text-gray-600">${r.label || `第${i + 1}回`}</td>
+                            ${t.members.map(m => {
+                              const v = r.deltas ? (r.deltas[m] || 0) : 0;
+                              const cls = v > 0 ? 'text-emerald-700 font-bold' : v < 0 ? 'text-red-600' : 'text-gray-400';
+                              return `<td class="py-1.5 px-2 ${cls}">${v === 0 ? '0' : formatSignedScore(v)}</td>`;
+                            }).join('')}
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                ` : ''}
+              </article>
+            `;
+          }).join('');
+
           return `
-            <article class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-              <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-gray-100">
+            <section class="rounded-3xl border-2 border-red-200 bg-gradient-to-b from-red-50/40 to-white p-4 sm:p-6 shadow-sm space-y-4">
+              <!-- Series Final Summary Header -->
+              <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-red-100">
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
-                    <h2 class="text-lg font-extrabold text-gray-900">${t.title}</h2>
-                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600">${t.date}</span>
-                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-green-50 text-green-700">${t.rounds.length}回戦</span>
+                    <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-red-700 text-white">大会まとめ結果</span>
+                    <h2 class="text-xl font-black text-gray-900">${seriesKey}</h2>
+                    <span class="text-xs font-semibold text-gray-500">${agg.dateRange}</span>
                   </div>
-                  ${champ ? `<p class="text-sm text-amber-700 font-bold mt-1.5 flex items-center gap-1.5"><i data-lucide="crown" class="w-4 h-4"></i> セッション1位：${champ.name}（${formatSignedScore(champ.score)}）</p>` : ''}
+                  <p class="text-xs text-gray-600 mt-1">全${agg.orderedSessions.length}日程（中間報告）の合算 / 全${agg.totalRounds}回戦</p>
                 </div>
-                <div class="flex items-center gap-2">
-                  <button type="button" data-toggle-detail="${t.id}" class="text-xs font-bold text-green-800 bg-green-50 hover:bg-green-100 px-3 py-1.5 rounded-lg transition-colors">
-                    ${isExpanded ? '詳細を閉じる' : `全${t.rounds.length}回戦の詳細を見る`}
-                  </button>
-                  <button type="button" data-delete-history="${t.id}" class="text-xs font-semibold text-gray-400 hover:text-red-600 px-2 py-1 rounded-lg transition-colors">
-                    削除
-                  </button>
-                </div>
+                <button type="button" data-open-series-final="${seriesKey.replace(/"/g, '&quot;')}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors">
+                  <i data-lucide="trophy" class="w-4 h-4"></i>
+                  <span>総合最終結果を出力・表彰</span>
+                </button>
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
-                ${standings.map((s, idx) => {
+
+              <!-- Series Cumulative Standings -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                ${agg.standings.map((s, idx) => {
                   const color = s.score > 0 ? 'text-emerald-700' : s.score < 0 ? 'text-red-600' : 'text-gray-700';
                   return `
-                    <div class="rounded-xl bg-gray-50 p-3 border border-gray-100">
+                    <div class="rounded-2xl bg-white p-3.5 border ${idx === 0 ? 'border-amber-400 ring-1 ring-amber-200' : 'border-gray-200'} shadow-2xs">
                       <div class="flex items-center justify-between text-xs text-gray-500 mb-1">
-                        <span class="font-bold">${idx + 1}位</span>
-                        <span>+${s.wins}回</span>
+                        <span class="font-black ${idx === 0 ? 'text-amber-700' : ''}">${idx + 1}位</span>
+                        <span class="text-[11px]">通算+${s.wins}回</span>
                       </div>
-                      <p class="font-bold text-sm text-gray-900">${s.name}</p>
-                      <p class="text-sm font-extrabold tabular-nums mt-0.5 ${color}">${formatSignedScore(s.score)}</p>
+                      <p class="font-extrabold text-base text-gray-900">${s.name}</p>
+                      <p class="text-base font-black tabular-nums mt-0.5 ${color}">${formatSignedScore(s.score)}</p>
                     </div>
                   `;
                 }).join('')}
               </div>
 
-              ${isExpanded ? `
-                <div class="mt-4 pt-4 border-t border-gray-100 overflow-x-auto">
-                  <table class="w-full text-xs text-right tabular-nums">
-                    <thead>
-                      <tr class="text-gray-500 border-b border-gray-200">
-                        <th class="text-left py-2 pr-3">回戦</th>
-                        ${t.members.map(m => `<th class="py-2 px-2">${m}</th>`).join('')}
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                      ${t.rounds.map((r, i) => `
-                        <tr class="hover:bg-gray-50">
-                          <td class="text-left py-1.5 pr-3 font-semibold text-gray-600">${r.label || `第${i + 1}回`}</td>
-                          ${t.members.map(m => {
-                            const v = r.deltas ? (r.deltas[m] || 0) : 0;
-                            const cls = v > 0 ? 'text-emerald-700 font-bold' : v < 0 ? 'text-red-600' : 'text-gray-400';
-                            return `<td class="py-1.5 px-2 ${cls}">${v === 0 ? '0' : formatSignedScore(v)}</td>`;
-                          }).join('')}
-                        </tr>
-                      `).join('')}
-                    </tbody>
-                  </table>
+              <!-- Separate Box: Day-by-Day Point Conversion + Prize Pool -->
+              <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="text-xs font-extrabold text-slate-800">ポイント換算・精算まとめ（別枠・Day別レート合算）</h3>
+                  <span class="text-[11px] text-slate-500">
+                    ${agg.daySummaries.map(d => `${d.session.title.replace(seriesKey, '').trim() || d.session.title}: ×${d.pointRate}`).join(' / ')}
+                  </span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  ${agg.standings.map(s => {
+                    const cls = s.converted > 0 ? 'text-emerald-700' : s.converted < 0 ? 'text-red-600' : 'text-gray-700';
+                    return `
+                      <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between">
+                        <span class="text-xs font-bold text-gray-700">${s.name}</span>
+                        <span class="text-sm font-black tabular-nums ${cls}">${formatConvertedPoints(s.converted)}円</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-3 text-xs text-gray-700">
+                  <span>1位 優勝賞金（別枠）：<strong class="text-red-700">${agg.prizes.firstPlace || '-'}（¥${agg.prizes.championPrize.toLocaleString()}）</strong></span>
+                  <span>2位 参加費配当（別枠）：<strong class="text-emerald-700">${agg.prizes.secondPlace || '-'}（¥${agg.prizes.totalEntryPool.toLocaleString()}）</strong></span>
+                </div>
+              </div>
+
+              ${state.rules.awardsEnabled ? `
+                <div class="rounded-2xl bg-white border border-gray-200 p-4">
+                  <p class="text-xs font-extrabold text-gray-800 mb-2">大会総合アワード賞（全Day合算）</p>
+                  ${awardsBlock}
                 </div>
               ` : ''}
-            </article>
+
+              <!-- Individual Day Interim Reports -->
+              <div class="space-y-3 pt-2">
+                <p class="text-xs font-extrabold text-gray-500 uppercase tracking-wider">各Dayの中間報告一覧（${groupSessions.length}件）</p>
+                ${dayCardsHtml}
+              </div>
+            </section>
           `;
         }).join('');
+
+        container.querySelectorAll('[data-open-series-final]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            showSeriesFinalModal(btn.dataset.openSeriesFinal);
+          });
+        });
+
+        container.querySelectorAll('[data-open-interim]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = state.history.find(h => h.id === btn.dataset.openInterim);
+            if (!target) return;
+            const st = computeMatchBalances(target.members, target.rounds);
+            showCeremonyModal(target, st, 'interim');
+          });
+        });
+
+        container.querySelectorAll('[data-session-point-rate]').forEach(input => {
+          input.addEventListener('change', () => {
+            const target = state.history.find(h => h.id === input.dataset.sessionPointRate);
+            if (!target) return;
+            const val = Number(input.value);
+            target.pointRate = Number.isFinite(val) && val > 0 ? val : 1;
+            saveState();
+            renderHistory();
+            showToast(`「${target.title}」のポイント換算レートを ×${target.pointRate} に更新しました`);
+          });
+        });
 
         container.querySelectorAll('[data-toggle-detail]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -2316,13 +2856,13 @@
             const id = btn.dataset.deleteHistory;
             const target = state.history.find(h => h.id === id);
             openConfirmModal(
-              '大会記録を削除しますか？',
+              '中間報告を削除しますか？',
               `「${target ? target.title : ''}」の記録を過去結果から削除します。`,
               () => {
                 state.history = state.history.filter(h => h.id !== id);
                 saveState();
                 renderHistory();
-                showToast('大会記録を削除しました');
+                showToast('記録を削除しました');
               }
             );
           });
@@ -2729,6 +3269,11 @@
           state.activeMatch.title = e.target.value;
           saveState();
         });
+        document.getElementById('matchPointRateInput').addEventListener('input', e => {
+          const val = Number(e.target.value);
+          state.activeMatch.pointRate = Number.isFinite(val) && val > 0 ? val : 1;
+          saveState();
+        });
         document.getElementById('matchRateInput').addEventListener('input', e => {
           state.activeMatch.rate = Math.max(1, Number(e.target.value) || 10);
           saveState();
@@ -2817,8 +3362,8 @@
             return;
           }
           openConfirmModal(
-            'その日の大会を終了して表彰しますか？',
-            `「${state.activeMatch.title}」（全${state.activeMatch.rounds.length}局）を確定保存し、優勝賞金・参加費配当とアワードの表彰を行います。`,
+            '今日の記録を中間報告として確定しますか？',
+            `「${state.activeMatch.title}」（全${state.activeMatch.rounds.length}局 / ポイント換算×${getSessionPointRate(state.activeMatch)}）を中間報告として保存します。大会の全日程が終わったら「総合最終結果」をまとめて出力できます。`,
             () => {
               const today = new Date();
               const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -2834,86 +3379,194 @@
               };
               const savedTournament = {
                 id: 't-' + Date.now(),
-                title: state.activeMatch.title || `${today.getFullYear()}年 花札大会`,
+                title: state.activeMatch.title || `${today.getFullYear()}年 花札大会 Day1`,
                 date: dateStr,
                 rate: state.activeMatch.rate,
+                pointRate: getSessionPointRate(state.activeMatch),
+                isInterim: true,
                 members: [...state.members],
                 rounds: [...state.activeMatch.rounds],
                 prizes: prizeRecord,
                 awards: JSON.parse(JSON.stringify(state.activeMatch.awards || {}))
               };
               state.history.unshift(savedTournament);
+              state.activeMatch.title = advanceNextDayTitle(savedTournament.title);
               state.activeMatch.rounds = [];
               state.activeMatch.awards = {};
               saveState();
-              showCeremonyModal(savedTournament, standings);
+              renderMatch();
+              showCeremonyModal(savedTournament, standings, 'interim');
             },
-            '大会を終了して表彰する！'
+            '中間報告として保存する'
           );
         });
 
-        function showCeremonyModal(tournament, standings) {
-          document.getElementById('ceremonyTitle').textContent = `${tournament.title} 結果発表！`;
-          const p = tournament.prizes;
-          let awardsHtml = '';
-          if (state.rules.awardsEnabled && tournament.awards) {
-            const winners = AWARD_TYPES.map(a => {
-              let best = [], maxV = 0;
-              tournament.members.forEach(mem => {
-                const v = (tournament.awards[mem] && tournament.awards[mem][a.id]) || 0;
-                if (v > maxV) { maxV = v; best = [mem]; }
-                else if (v > 0 && v === maxV) best.push(mem);
-              });
-              if (maxV === 0) return '';
-              return `
-                <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-gray-200 border-l-4 ${a.accent.split(' ')[0]}">
-                  <div>
-                    <p class="text-xs font-black text-gray-900">${a.title}</p>
-                    <p class="text-[11px] text-gray-500">${a.label} 最多記録</p>
-                  </div>
-                  <div class="text-right">
-                    <p class="text-sm font-black text-gray-900">${best.join('・')}</p>
-                    <p class="text-xs font-bold text-red-700 tabular-nums">${maxV}${a.unit}</p>
-                  </div>
-                </div>
-              `;
-            }).filter(Boolean);
-            awardsHtml = `
-              <div>
-                <h4 class="text-sm font-extrabold text-gray-900 mb-2">特別アワード表彰</h4>
-                <div class="space-y-2">${winners.length ? winners.join('') : '<p class="text-xs text-gray-500">この日の特別アワード記録はありませんでした。</p>'}</div>
-              </div>
-            `;
+        document.getElementById('openSeriesFinalFromMatchBtn').addEventListener('click', () => {
+          const currentKey = getSeriesKey(state.activeMatch.title, '');
+          const matching = state.history.filter(h => getSeriesKey(h.title, h.date) === currentKey);
+          if (matching.length > 0) {
+            showSeriesFinalModal(currentKey);
+          } else if (state.history.length > 0) {
+            const latestKey = getSeriesKey(state.history[0].title, state.history[0].date);
+            showSeriesFinalModal(latestKey);
+          } else {
+            showToast('先に「今日の記録を確定（中間報告）」で記録を保存してください', 'error');
           }
+        });
+
+        function showCeremonyModal(tournament, standings, mode) {
+          const seriesKey = getSeriesKey(tournament.title, tournament.date);
+          latestCeremonySeriesKey = seriesKey;
+          const seriesSessions = state.history.filter(h => getSeriesKey(h.title, h.date) === seriesKey);
+          const agg = aggregateTournamentSeries(seriesKey, seriesSessions.length ? seriesSessions : [tournament]);
+          const pRate = getSessionPointRate(tournament);
+
+          document.getElementById('ceremonyBadgeText').textContent = '中間報告（Day結果）';
+          document.getElementById('ceremonyTitle').textContent = `${tournament.title} 中間報告`;
+          document.getElementById('ceremonyCopyTextBtn').classList.add('hidden');
+          document.getElementById('ceremonyOpenFinalBtn').classList.remove('hidden');
+
+          const dayAwardsHtml = state.rules.awardsEnabled
+            ? `
+              <div>
+                <h4 class="text-sm font-extrabold text-gray-900 mb-2">このDayのアワード記録（中間）</h4>
+                ${renderAwardsCardsHtml(tournament.members, tournament.awards, 'この日のアワード記録はありませんでした。')}
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-gray-900 mb-2">${seriesKey} 累計アワード途中経過</h4>
+                ${renderAwardsCardsHtml(agg.members, agg.awardTotals, 'この大会のアワード記録はまだありません。')}
+              </div>
+            ` : '';
 
           document.getElementById('ceremonyBody').innerHTML = `
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-100 to-yellow-50 border-2 border-amber-400">
-                <p class="text-xs font-black text-amber-900 mb-1">🥇 1位 優勝賞金（別枠）</p>
-                <p class="text-xl font-black text-gray-900">${p.firstPlace || '-'}</p>
-                <p class="text-base font-extrabold text-red-700 tabular-nums mt-1">賞金 ¥${p.championPrize.toLocaleString()}</p>
-              </div>
-              <div class="p-4 rounded-2xl bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-300">
-                <p class="text-xs font-black text-green-900 mb-1">🥈 2位 参加費配当（別枠）</p>
-                <p class="text-xl font-black text-gray-900">${p.secondPlace || '-'}</p>
-                <p class="text-base font-extrabold text-emerald-700 tabular-nums mt-1">参加費プール ¥${p.totalEntryPool.toLocaleString()}</p>
-              </div>
-            </div>
-            <div class="bg-gray-50 rounded-2xl p-3.5 border border-gray-200">
-              <p class="text-xs font-bold text-gray-600 mb-2">本日の最終スコア順位</p>
+            <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200">
+              <p class="text-xs font-extrabold text-amber-900 mb-2">このDayのスコア結果（全${tournament.rounds.length}回戦）</p>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 ${standings.map((s, idx) => `
-                  <div class="bg-white rounded-lg p-2 border border-gray-200 text-center">
+                  <div class="bg-white rounded-xl p-2.5 border border-amber-200 text-center">
                     <div class="text-[11px] font-bold text-gray-500">${idx + 1}位 ${s.name}</div>
                     <div class="text-sm font-black tabular-nums ${s.score >= 0 ? 'text-emerald-700' : 'text-red-600'}">${formatSignedScore(s.score)}</div>
                   </div>
                 `).join('')}
               </div>
+              <div class="mt-3 pt-2.5 border-t border-amber-200/70">
+                <p class="text-[11px] font-extrabold text-slate-700 mb-1.5">このDayのポイント換算（別枠・×${pRate}）</p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                  ${standings.map(s => {
+                    const conv = s.score * pRate;
+                    return `<div class="bg-white rounded-lg px-2 py-1 border border-slate-200 flex items-center justify-between"><span class="font-bold text-gray-700">${s.name}</span><span class="font-black tabular-nums ${conv >= 0 ? 'text-emerald-700' : 'text-red-600'}">${formatConvertedPoints(conv)}円</span></div>`;
+                  }).join('')}
+                </div>
+              </div>
             </div>
+
+            <div class="bg-gray-50 rounded-2xl p-4 border border-gray-200">
+              <p class="text-xs font-extrabold text-gray-700 mb-2">${seriesKey} 累計の中間順位（全${agg.orderedSessions.length}日程・${agg.totalRounds}回戦）</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${agg.standings.map((s, idx) => `
+                  <div class="bg-white rounded-xl p-2.5 border border-gray-200 text-center">
+                    <div class="text-[11px] font-bold text-gray-500">${idx + 1}位 ${s.name}</div>
+                    <div class="text-sm font-black tabular-nums ${s.score >= 0 ? 'text-emerald-700' : 'text-red-600'}">${formatSignedScore(s.score)}</div>
+                    <div class="text-[10px] font-bold text-slate-500 tabular-nums mt-0.5">換算 ${formatConvertedPoints(s.converted)}円</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            ${dayAwardsHtml}
+          `;
+          document.getElementById('ceremonyModal').classList.remove('hidden');
+          if (window.lucide) window.lucide.createIcons();
+        }
+
+        function showSeriesFinalModal(seriesKey) {
+          const seriesSessions = state.history.filter(h => getSeriesKey(h.title, h.date) === seriesKey);
+          if (seriesSessions.length === 0) {
+            showToast('この大会の記録が見つかりませんでした', 'error');
+            return;
+          }
+          const agg = aggregateTournamentSeries(seriesKey, seriesSessions);
+          latestCeremonySeriesKey = seriesKey;
+          latestCeremonyCopyText = buildSeriesCopyText(agg);
+
+          document.getElementById('ceremonyBadgeText').textContent = '大会総合 最終結果';
+          document.getElementById('ceremonyTitle').textContent = `${seriesKey} 総合結果発表！`;
+          document.getElementById('ceremonyCopyTextBtn').classList.remove('hidden');
+          document.getElementById('ceremonyOpenFinalBtn').classList.add('hidden');
+
+          const awardsHtml = state.rules.awardsEnabled
+            ? `
+              <div>
+                <h4 class="text-sm font-extrabold text-gray-900 mb-2">大会総合アワード表彰（全Day合算）</h4>
+                ${renderAwardsCardsHtml(agg.members, agg.awardTotals, 'この大会のアワード記録はありませんでした。')}
+              </div>
+            ` : '';
+
+          document.getElementById('ceremonyBody').innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-100 to-yellow-50 border-2 border-amber-400">
+                <p class="text-xs font-black text-amber-900 mb-1">1位 優勝賞金（別枠）</p>
+                <p class="text-xl font-black text-gray-900">${agg.prizes.firstPlace || '-'}</p>
+                <p class="text-base font-extrabold text-red-700 tabular-nums mt-1">賞金 ¥${agg.prizes.championPrize.toLocaleString()}</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-300">
+                <p class="text-xs font-black text-green-900 mb-1">2位 参加費配当（別枠）</p>
+                <p class="text-xl font-black text-gray-900">${agg.prizes.secondPlace || '-'}</p>
+                <p class="text-base font-extrabold text-emerald-700 tabular-nums mt-1">参加費プール ¥${agg.prizes.totalEntryPool.toLocaleString()}</p>
+              </div>
+            </div>
+
+            <div class="bg-gray-50 rounded-2xl p-4 border border-gray-200">
+              <p class="text-xs font-extrabold text-gray-700 mb-2">総合スコア最終順位（${agg.dateRange} / 全${agg.orderedSessions.length}日程・${agg.totalRounds}回戦）</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${agg.standings.map((s, idx) => `
+                  <div class="bg-white rounded-xl p-2.5 border ${idx === 0 ? 'border-amber-400' : 'border-gray-200'} text-center">
+                    <div class="text-[11px] font-bold text-gray-500">${idx + 1}位 ${s.name}</div>
+                    <div class="text-base font-black tabular-nums ${s.score >= 0 ? 'text-emerald-700' : 'text-red-600'}">${formatSignedScore(s.score)}</div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="mt-3 overflow-x-auto">
+                <table class="w-full text-xs text-right tabular-nums">
+                  <thead>
+                    <tr class="text-gray-500 border-b border-gray-200">
+                      <th class="text-left py-1.5 pr-2">日程（中間報告）</th>
+                      <th class="py-1.5 px-1.5">レート</th>
+                      ${agg.members.map(m => `<th class="py-1.5 px-1.5">${m}</th>`).join('')}
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-200/60">
+                    ${agg.daySummaries.map(d => `
+                      <tr>
+                        <td class="text-left py-1.5 pr-2 font-bold text-gray-700">${d.session.title.replace(seriesKey, '').trim() || d.session.title}</td>
+                        <td class="py-1.5 px-1.5 text-slate-600 font-bold">×${d.pointRate}</td>
+                        ${agg.members.map(m => {
+                          const v = d.byMember[m] || 0;
+                          return `<td class="py-1.5 px-1.5 font-bold ${v > 0 ? 'text-emerald-700' : v < 0 ? 'text-red-600' : 'text-gray-400'}">${formatSignedScore(v)}</td>`;
+                        }).join('')}
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+              <p class="text-xs font-extrabold text-slate-800 mb-2">ポイント換算・最終精算（別枠・Day別レート反映）</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${agg.standings.map(s => `
+                  <div class="bg-white rounded-xl p-2.5 border border-slate-200 text-center">
+                    <div class="text-[11px] font-bold text-gray-500">${s.name}</div>
+                    <div class="text-sm font-black tabular-nums ${s.converted >= 0 ? 'text-emerald-700' : 'text-red-600'}">${formatConvertedPoints(s.converted)}円</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
             ${awardsHtml}
           `;
           document.getElementById('ceremonyModal').classList.remove('hidden');
-          if (window.confetti) window.confetti({ particleCount: 110, spread: 80, origin: { y: 0.55 } });
+          if (window.confetti) window.confetti({ particleCount: 120, spread: 85, origin: { y: 0.55 } });
           if (window.lucide) window.lucide.createIcons();
         }
 
@@ -3109,6 +3762,43 @@
           saveState();
           renderHomeMemos();
           showToast('メモを追加しました');
+        });
+
+        document.getElementById('spinSeatingRouletteBtn').addEventListener('click', spinSeatingRoulette);
+        document.getElementById('resetSeatingBtn').addEventListener('click', () => {
+          if (isSpinningSeating) return;
+          state.seating = { ...DEFAULT_SEATING };
+          saveState();
+          renderSeatingRoulette();
+          const statusEl = document.getElementById('seatingStatusLabel');
+          if (statusEl) statusEl.textContent = '初期席順に戻しました';
+          showToast('初期席順（上:母 / 左:父 / 右:弟 / 下:姉）に戻しました');
+        });
+
+        document.getElementById('ceremonyOpenFinalBtn').addEventListener('click', () => {
+          if (latestCeremonySeriesKey) showSeriesFinalModal(latestCeremonySeriesKey);
+        });
+
+        document.getElementById('ceremonyCopyTextBtn').addEventListener('click', () => {
+          if (!latestCeremonyCopyText) return;
+          const fallbackCopy = () => {
+            const ta = document.createElement('textarea');
+            ta.value = latestCeremonyCopyText;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            showToast('大会総合結果テキストをコピーしました！');
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(latestCeremonyCopyText)
+              .then(() => showToast('大会総合結果テキストをコピーしました！'))
+              .catch(fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
         });
 
         document.getElementById('ceremonyCloseBtn').addEventListener('click', () => {
