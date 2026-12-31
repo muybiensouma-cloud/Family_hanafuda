@@ -210,15 +210,31 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div class="inline-flex p-1 rounded-xl bg-black/25 gap-1">
-              <button type="button" data-rule-tab="yaku" class="rule-tab active px-4 py-1.5 rounded-lg text-sm transition-colors">役一覧・点数</button>
-              <button type="button" data-rule-tab="flow" class="rule-tab px-4 py-1.5 rounded-lg text-sm text-white/90 hover:text-white transition-colors">基本ルール・進行</button>
-              <button type="button" data-rule-tab="house" class="rule-tab px-4 py-1.5 rounded-lg text-sm text-white/90 hover:text-white transition-colors">伊藤家ローカルルール</button>
+              <button type="button" data-rule-tab="yaku" class="rule-tab active px-3.5 py-1.5 rounded-lg text-sm transition-colors">役一覧・点数</button>
+              <button type="button" data-rule-tab="cards" class="rule-tab px-3.5 py-1.5 rounded-lg text-sm text-white/90 hover:text-white transition-colors">花札48枚一覧</button>
+              <button type="button" data-rule-tab="flow" class="rule-tab px-3.5 py-1.5 rounded-lg text-sm text-white/90 hover:text-white transition-colors">基本ルール・進行</button>
+              <button type="button" data-rule-tab="house" class="rule-tab px-3.5 py-1.5 rounded-lg text-sm text-white/90 hover:text-white transition-colors">伊藤家ローカルルール</button>
             </div>
             <p class="text-xs sm:text-sm text-red-100">設定タブから家族独自のレートやルールを変更できます</p>
           </div>
 
           <!-- Rule Tab 1: Yaku List -->
           <div id="rule-panel-yaku" class="rule-panel grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+          <!-- Rule Tab 1.5: All 48 Hanafuda Cards Gallery -->
+          <div id="rule-panel-cards" class="rule-panel hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-card-filter="all" class="card-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-white text-red-900">すべて (48枚)</button>
+                <button type="button" data-card-filter="光" class="card-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-white/15 text-white hover:bg-white/25">光 (5枚)</button>
+                <button type="button" data-card-filter="タネ" class="card-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-white/15 text-white hover:bg-white/25">タネ (9枚)</button>
+                <button type="button" data-card-filter="短冊" class="card-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-white/15 text-white hover:bg-white/25">短冊 (10枚)</button>
+                <button type="button" data-card-filter="カス" class="card-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-white/15 text-white hover:bg-white/25">カス (24枚)</button>
+              </div>
+              <span class="text-xs text-red-100">1月（松）〜12月（桐）の全48枚</span>
+            </div>
+            <div id="hanafuda48Grid" class="space-y-4"></div>
+          </div>
 
           <!-- Rule Tab 2: Basic Flow -->
           <div id="rule-panel-flow" class="rule-panel hidden grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -280,6 +296,25 @@
             <p id="homeActiveMatchStatus" class="text-lg font-bold text-gray-800">まだ開始されていません</p>
           </div>
         </div>
+
+        <!-- ③ Family Memo Board (Home / Tournament Notes) -->
+        <div class="mt-6 bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-lg font-extrabold text-gray-900 flex items-center gap-2">
+              <i data-lucide="notebook-pen" class="w-5 h-5 text-green-700"></i>
+              <span>大会メモ・名場面ノート</span>
+            </h2>
+            <span class="text-xs text-gray-500">ローカルルール追記や名場面の記録に（自動保存）</span>
+          </div>
+          <form id="homeMemoForm" class="flex flex-col sm:flex-row gap-2.5 mb-4">
+            <input id="homeMemoInput" type="text" placeholder="例：今年の1位賞金は父持ち！ / 第18回で姉が4800点大爆発！" class="flex-1 rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-green-500 outline-none" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-sm font-bold transition-colors shrink-0 inline-flex items-center justify-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>メモを追加</span>
+            </button>
+          </form>
+          <div id="homeMemoList" class="space-y-2"></div>
+        </div>
       </div>
     </section>
 
@@ -296,7 +331,7 @@
           </button>
           <button id="finishMatchBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors">
             <i data-lucide="trophy" class="w-4 h-4"></i>
-            <span>大会を確定して保存</span>
+            <span>その日の大会終了・表彰</span>
           </button>
         </div>
       </div>
@@ -342,6 +377,8 @@
             </select>
           </div>
         </div>
+        <!-- ①② Entry Fee & Champion Prize separate pool strip -->
+        <div id="matchPrizeStrip" class="mt-4 pt-3.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3 text-xs"></div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -472,6 +509,25 @@
                 <i data-lucide="plus-circle" class="w-4 h-4"></i>
                 <span>この1対1を記録</span>
               </button>
+            </div>
+          </div>
+
+          <!-- ⑤ Mario-Party-style Fine-Grained Award Counter (Toggleable via Settings) -->
+          <div id="matchAwardsPanel" class="mt-6 pt-5 border-t border-dashed border-amber-300">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-extrabold text-amber-900 flex items-center gap-1.5">
+                <i data-lucide="award" class="w-4 h-4 text-amber-600"></i>
+                <span>マリパ風アワード記録（スコア非加算・大会終了時に〇〇王を表彰）</span>
+              </h3>
+              <span class="text-[11px] text-gray-500">設定でON/OFF切替可</span>
+            </div>
+            <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-gray-700">対象メンバー：</span>
+                <div id="awardPlayerPills" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div id="awardActionButtons" class="flex flex-wrap gap-2"></div>
+              <div id="awardLiveSummary" class="pt-2 border-t border-amber-200/80 text-[11px] text-amber-950 flex flex-wrap gap-2"></div>
             </div>
           </div>
         </div>
@@ -681,6 +737,12 @@
 
       <div id="memberStatsCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6"></div>
 
+      <!-- ①② Separate Prize & Entry Fee Ledger (NOT mixed into main score) -->
+      <div id="statsPrizeLedgerCard" class="bg-gradient-to-r from-amber-50 to-yellow-50 rounded-2xl border border-amber-200 p-5 shadow-sm mb-6"></div>
+
+      <!-- ⑤ Mario-Party Lifetime Awards Stats (Toggleable via Settings) -->
+      <div id="statsAwardsCard" class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm mb-6"></div>
+
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
           <h2 class="text-base font-bold text-gray-900 mb-3">メンバー別 通算収支（pt / 円）</h2>
@@ -754,6 +816,31 @@
             <p class="text-xs text-gray-500 mt-1">「自動掛け算」なら、5倍アップ時でも普段通り 20 と入力するだけで自動的に 100 として記録されます。</p>
           </div>
 
+          <!-- ①② Entry Fee & Champion Prize Settings (Separate Pool) -->
+          <div class="mt-4 pt-4 border-t border-gray-100">
+            <h3 class="text-sm font-extrabold text-gray-900 mb-2">参加費・優勝賞金ルール（通常収支とは別枠で精算）</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="entryFeeInput" class="block text-xs font-bold text-gray-600 mb-1">参加費（1人あたり / 円 → 総額を2位へ配当）</label>
+                <input id="entryFeeInput" type="number" min="0" step="100" class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm font-bold tabular-nums" />
+              </div>
+              <div>
+                <label for="championPrizeInput" class="block text-xs font-bold text-gray-600 mb-1">優勝賞金（1位への賞金 / 円）</label>
+                <input id="championPrizeInput" type="number" min="0" step="100" class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm font-bold tabular-nums" />
+              </div>
+            </div>
+            <p class="text-xs text-gray-500 mt-1.5">※ 1位に優勝賞金、2位に参加費の総額（人数×参加費）を配当します。通常の個人収支グラフとは完全に別枠で記録されます。</p>
+          </div>
+
+          <!-- ⑤ Mario-Party Awards Display Toggle -->
+          <div class="mt-4 pt-4 border-t border-gray-100">
+            <label class="inline-flex items-center gap-2.5 text-sm font-bold text-gray-900 cursor-pointer">
+              <input id="awardsEnabledCheck" type="checkbox" class="rounded text-amber-600 w-4 h-4" />
+              <span>マリパ風アワード機能（青短・赤短・フケ勝ち・無得点札カウント＆〇〇王表彰）を表示する</span>
+            </label>
+            <p class="text-xs text-gray-500 mt-1">OFFにすると試合画面や個人収支から細かいカウント欄が非表示になり、シンプルに使えます。</p>
+          </div>
+
           <button id="saveRulesBtn" type="button" class="mt-4 px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-bold transition-colors">ルールを保存</button>
         </div>
 
@@ -809,6 +896,25 @@
     </div>
   </div>
 
+  <!-- End-of-Day Ceremony & Mario-Party Awards Modal -->
+  <div id="ceremonyModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="text-center mb-5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black mb-2">
+          <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+          <span>本日の花札大会 閉幕！</span>
+        </span>
+        <h3 id="ceremonyTitle" class="text-2xl font-black text-gray-900">結果発表＆表彰式</h3>
+      </div>
+      <div id="ceremonyBody" class="space-y-4"></div>
+      <div class="mt-6 flex justify-center">
+        <button id="ceremonyCloseBtn" type="button" class="px-6 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm shadow-sm">
+          過去結果を見る
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -836,6 +942,135 @@
         { id: 'tan', name: 'タン', points: 1, desc: '短冊札5枚（以降+1文）', category: '基本' },
         { id: 'kasu', name: 'カス', points: 1, desc: 'カス札10枚（以降+1文）', category: '基本' }
       ];
+
+      const AWARD_TYPES = [
+        { id: 'aotan', label: '青短', title: 'あおたん王', icon: '🟦', unit: '回' },
+        { id: 'akatan', label: '赤短', title: 'あかたん王', icon: '🟥', unit: '回' },
+        { id: 'inoshikacho', label: '猪鹿蝶', title: '猪鹿蝶マスター', icon: '🐗', unit: '回' },
+        { id: 'hikari', label: '光役', title: '光の貴公子', icon: '✨', unit: '回' },
+        { id: 'fuke', label: 'フケ勝ち', title: 'フケ番長', icon: '🃏', unit: '回' },
+        { id: 'nokasu', label: '無得点札', title: 'カスコレクター王', icon: '🍂', unit: '枚', isCount: true }
+      ];
+
+      // All 48 Hanafuda Cards (12 months x 4 cards)
+      const HANAFUDA_48 = [
+        { m: 1, plant: '松', color: '#14532d', accent: '#dc2626', cards: [
+          { name: '松に鶴', type: '光', pts: 20, motif: 'crane' },
+          { name: '松に赤短', type: '短冊', sub: '赤短', pts: 5, motif: 'akatan' },
+          { name: '松のカス①', type: 'カス', pts: 1, motif: 'kasu' },
+          { name: '松のカス②', type: 'カス', pts: 1, motif: 'kasu' }
+        ]},
+        { m: 2, plant: '梅', color: '#991b1b', accent: '#f472b6', cards: [
+          { name: '梅に鴬', type: 'タネ', pts: 10, motif: 'bird' },
+          { name: '梅に赤短', type: '短冊', sub: '赤短', pts: 5, motif: 'akatan' },
+          { name: '梅のカス①', type: 'カス', pts: 1, motif: 'kasu' },
+          { name: '梅のカス②', type: 'カス', pts: 1, motif: 'kasu' }
+        ]},
+        { m: 3, plant: '桜', color: '#be185d', accent: '#fbcfe8', cards: [
+          { name: '桜に幕', type: '光', pts: 20, motif: 'curtain' },
+          { name: '桜に赤短', type: '短冊', sub: '赤短', pts: 5, motif: 'akatan' },
+          { name: '桜のカス①', type: 'カス', pts: 1, motif: 'kasu' },
+          { name: '桜のカス②', type: 'カス', pts: 1, motif: 'kasu' }
+        ]},
+        { m: 4, plant: '藤', color: '#5b21b6', accent: '#c4b5fd', cards: [
+          { name: '藤に不如帰', type: 'タネ', pts: 10, motif: 'bird' },
+          { name: '藤に短冊', type: '短冊', pts: 5, motif: 'tan' },
+          { name: '藤のカス①', type: 'カス', pts: 1, motif: 'kasu' },
+          { name: '藤のカス②', type: 'カス', pts: 1, motif: 'kasu' }
+        ]},
+        { m: 5, plant: '菖蒲', color: '#3730a3', accent: '#818cf8', cards: [
+          { name: '菖蒲に八橋', type: 'タネ', pts: 10, motif: 'bridge' },
+          { name: '菖蒲に短冊', type: '短冊', pts: 5, motif: 'tan' },
+          { name: '菖蒲のカス①', type: 'カス', pts: 1, motif: 'kasu' },
+          { name: '菖蒲のカス②', type: 'カス', pts: 1, motif: 'kasu' }
+        ]},
+        { m: 6, plant: '牡丹', color: '#b91c1c', accent: '#fca5a5', cards: [
+          { name: '牡丹に蝶', type: 'タネ', pts: 10, motif: 'butterfly' },
+          { name: '牡丹に青短', type: '短冊', sub: '青短', pts: 5, motif: 'aotan' },
+          { name: '牡丹のカス①', type: 'カス', pts: 1, motif: 'kasu' },
+          { name: '牡丹のカス②', type: 'カス', pts: 1, motif: 'kasu' }
+        ]},
+        { m: 7, plant: '萩', color: '#9a3412', accent: '#fdba74', cards: [
+          { name: '萩に猪', type: 'タネ', pts: 10, motif: 'boar' },
+          { name: '萩に短冊', type: '短冊', pts: 5, motif: 'tan' },
+          { name: '萩のカス①', type: 'カス', pts: 1, motif: 'kasu' },
+          { name: '萩のカス②', type: 'カス', pts: 1, motif: 'kasu' }
+        ]},
+        { m: 8, plant: '芒', color: '#111827', accent: '#dc2626', cards: [
+          { name: '芒に月', type: '光', pts: 20, motif: 'moon' },
+          { name: '芒に雁', type: 'タネ', pts: 10, motif: 'geese' },
+          { name: '芒のカス①', type: 'カス', pts: 1, motif: 'kasu' },
+          { name: '芒のカス②', type: 'カス', pts: 1, motif: 'kasu' }
+        ]},
+        { m: 9, plant: '菊', color: '#b45309', accent: '#fde047', cards: [
+          { name: '菊に盃', type: 'タネ', pts: 10, motif: 'cup' },
+          { name: '菊に青短', type: '短冊', sub: '青短', pts: 5, motif: 'aotan' },
+          { name: '菊のカス①', type: 'カス', pts: 1, motif: 'kasu' },
+          { name: '菊のカス②', type: 'カス', pts: 1, motif: 'kasu' }
+        ]},
+        { m: 10, plant: '紅葉', color: '#c2410c', accent: '#f97316', cards: [
+          { name: '紅葉に鹿', type: 'タネ', pts: 10, motif: 'deer' },
+          { name: '紅葉に青短', type: '短冊', sub: '青短', pts: 5, motif: 'aotan' },
+          { name: '紅葉のカス①', type: 'カス', pts: 1, motif: 'kasu' },
+          { name: '紅葉のカス②', type: 'カス', pts: 1, motif: 'kasu' }
+        ]},
+        { m: 11, plant: '柳', color: '#1e3a8a', accent: '#93c5fd', cards: [
+          { name: '柳に小野道風', type: '光', pts: 20, motif: 'rainman' },
+          { name: '柳に燕', type: 'タネ', pts: 10, motif: 'bird' },
+          { name: '柳に短冊', type: '短冊', pts: 5, motif: 'tan' },
+          { name: '柳のカス（雷）', type: 'カス', pts: 1, motif: 'lightning' }
+        ]},
+        { m: 12, plant: '桐', color: '#1f2937', accent: '#eab308', cards: [
+          { name: '桐に鳳凰', type: '光', pts: 20, motif: 'phoenix' },
+          { name: '桐のカス①', type: 'カス', pts: 1, motif: 'kasu' },
+          { name: '桐のカス②', type: 'カス', pts: 1, motif: 'kasu' },
+          { name: '桐のカス③', type: 'カス', pts: 1, motif: 'kasu' }
+        ]}
+      ];
+
+      function renderHanafudaCardSvg(monthObj, card) {
+        const bg = card.type === '光' ? '#fffbeb' : '#fafaf9';
+        const c = monthObj.color;
+        const a = monthObj.accent;
+        let art = '';
+        if (card.motif === 'crane') {
+          art = `<circle cx="18" cy="18" r="9" fill="#dc2626"/><path d="M8 46 Q24 32 40 46" fill="#14532d"/><path d="M22 36 L34 26 L38 30 L28 40 Z" fill="#ffffff" stroke="#111827" stroke-width="1.2"/><circle cx="34" cy="27" r="2" fill="#dc2626"/>`;
+        } else if (card.motif === 'curtain') {
+          art = `<rect x="6" y="34" width="36" height="16" fill="#dc2626"/><path d="M6 34 L18 50 M18 34 L30 50 M30 34 L42 50" stroke="#fde047" stroke-width="2"/><circle cx="16" cy="16" r="5" fill="#f9a8d4"/><circle cx="28" cy="14" r="6" fill="#fbcfe8"/><circle cx="35" cy="22" r="4.5" fill="#f472b6"/>`;
+        } else if (card.motif === 'moon') {
+          art = `<rect x="4" y="4" width="40" height="30" fill="#dc2626"/><circle cx="20" cy="17" r="9" fill="#ffffff"/><path d="M4 54 Q24 22 44 54 Z" fill="#111827"/>`;
+        } else if (card.motif === 'rainman') {
+          art = `<path d="M8 10 L8 22 M16 8 L16 20 M38 10 L38 22" stroke="#60a5fa" stroke-width="1.5"/><path d="M12 24 Q24 14 36 24 Z" fill="#1e3a8a"/><rect x="19" y="24" width="10" height="22" rx="3" fill="#dc2626"/><circle cx="36" cy="46" r="4" fill="#16a34a"/>`;
+        } else if (card.motif === 'phoenix') {
+          art = `<path d="M8 22 Q24 6 40 22 Q24 28 8 22 Z" fill="#eab308"/><circle cx="24" cy="22" r="5" fill="#dc2626"/><path d="M14 48 L24 30 L34 48 Z" fill="#14532d"/>`;
+        } else if (card.motif === 'akatan') {
+          art = `<rect x="16" y="10" width="16" height="36" rx="2" fill="#dc2626" stroke="#991b1b" stroke-width="1.2"/><line x1="24" y1="15" x2="24" y2="41" stroke="#fef08a" stroke-width="2" stroke-dasharray="3 2"/>`;
+        } else if (card.motif === 'aotan') {
+          art = `<rect x="16" y="10" width="16" height="36" rx="2" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.2"/><line x1="24" y1="15" x2="24" y2="41" stroke="#dbeafe" stroke-width="2" stroke-dasharray="3 2"/>`;
+        } else if (card.motif === 'tan') {
+          art = `<rect x="16" y="10" width="16" height="36" rx="2" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/><circle cx="12" cy="14" r="4" fill="${a}"/>`;
+        } else if (card.motif === 'cup') {
+          art = `<ellipse cx="24" cy="30" rx="13" ry="8" fill="#dc2626" stroke="#991b1b" stroke-width="1.2"/><text x="24" y="33" text-anchor="middle" font-size="9" font-weight="900" fill="#fde047">寿</text><circle cx="14" cy="14" r="5" fill="#f59e0b"/><circle cx="34" cy="14" r="5" fill="#fde047"/>`;
+        } else if (card.motif === 'butterfly') {
+          art = `<ellipse cx="18" cy="20" rx="6" ry="8" fill="#facc15" stroke="#854d0e"/><ellipse cx="30" cy="20" rx="6" ry="8" fill="#facc15" stroke="#854d0e"/><circle cx="24" cy="42" r="9" fill="#dc2626"/>`;
+        } else if (card.motif === 'boar' || card.motif === 'deer') {
+          art = `<ellipse cx="24" cy="36" rx="13" ry="9" fill="${card.motif === 'boar' ? '#78350f' : '#d97706'}"/><circle cx="34" cy="32" r="5" fill="${card.motif === 'boar' ? '#78350f' : '#d97706'}"/><circle cx="16" cy="15" r="5" fill="${a}"/><circle cx="30" cy="14" r="4" fill="${c}"/>`;
+        } else if (card.motif === 'bridge') {
+          art = `<path d="M6 44 L22 30 L42 40" stroke="#92400e" stroke-width="6" fill="none"/><path d="M14 24 L18 12 L22 24 Z" fill="#4f46e5"/><path d="M28 24 L32 10 L36 24 Z" fill="#6366f1"/>`;
+        } else if (card.motif === 'bird' || card.motif === 'geese') {
+          art = `<path d="M12 22 Q20 14 28 22 Q20 26 12 22 Z" fill="${c}"/><path d="M24 30 Q32 22 40 30 Q32 34 24 30 Z" fill="${a}"/><circle cx="16" cy="44" r="6" fill="${c}" opacity="0.7"/>`;
+        } else if (card.motif === 'lightning') {
+          art = `<rect x="4" y="4" width="40" height="50" fill="#1e1b4b"/><path d="M28 10 L16 28 L25 28 L18 48 L34 24 L25 24 Z" fill="#fde047"/>`;
+        } else {
+          art = `<circle cx="18" cy="22" r="7" fill="${c}" opacity="0.85"/><circle cx="30" cy="26" r="6" fill="${a}" opacity="0.9"/><path d="M10 48 Q24 36 38 48" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+        }
+        return `
+          <svg viewBox="0 0 48 58" class="w-12 h-14 shrink-0 rounded-md shadow-xs" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="45" height="55" rx="4" fill="${bg}" stroke="#111827" stroke-width="3"/>
+            ${art}
+          </svg>
+        `;
+      }
 
       // Ito Family Crest SVGs
       const CREST_SVGS = {
@@ -893,8 +1128,14 @@
           rules: {
             defaultRate: 10,
             hanamiTsukimi: true,
-            overSevenDouble: true
+            overSevenDouble: true,
+            entryFee: 500,
+            championPrize: 2000,
+            awardsEnabled: true
           },
+          memos: [
+            { id: 'm-init', text: '2026年大会は最終日に父が大逆転優勝！今年も楽しく勝負しましょう！', date: '2026-12-31' }
+          ],
           bonus: {
             randomEnabled: true,
             chancePercent: 25,
@@ -911,7 +1152,8 @@
             payMode: '1v1',
             inputMode: '3p',
             active3: ['父', '母', '姉'],
-            rounds: []
+            rounds: [],
+            awards: {}
           },
           history: INITIAL_2026_HISTORY.slice().reverse()
         };
@@ -926,6 +1168,11 @@
           if (!parsed.bonus) parsed.bonus = createDefaultState().bonus;
           if (typeof parsed.bonus.dailyExpectedRounds !== 'number') parsed.bonus.dailyExpectedRounds = 38;
           if (typeof parsed.bonus.autoMultiply !== 'boolean') parsed.bonus.autoMultiply = true;
+          if (typeof parsed.rules.entryFee !== 'number') parsed.rules.entryFee = 500;
+          if (typeof parsed.rules.championPrize !== 'number') parsed.rules.championPrize = 2000;
+          if (typeof parsed.rules.awardsEnabled !== 'boolean') parsed.rules.awardsEnabled = true;
+          if (!Array.isArray(parsed.memos)) parsed.memos = createDefaultState().memos;
+          if (!parsed.activeMatch.awards) parsed.activeMatch.awards = {};
           if (!parsed.crestStyle) parsed.crestStyle = 'sagarifuji';
           if (!parsed.activeMatch.inputMode) parsed.activeMatch.inputMode = '3p';
           if (!Array.isArray(parsed.activeMatch.active3) || parsed.activeMatch.active3.length < 3) {
@@ -954,6 +1201,8 @@
       let countdownTimerId = null;
       let isSpinningGacha = false;
       let expandedHistoryIds = new Set();
+      let currentCardFilter = 'all';
+      let selectedAwardPlayer = state.members[0] || '父';
 
       // ---------- Weighted Gacha Probability Distribution ----------
       function computeBonusDistribution(overrides) {
@@ -1200,6 +1449,74 @@
           activeRounds > 0
             ? `${state.activeMatch.title}（${activeRounds}局進行中）`
             : 'まだ開始されていません';
+
+        renderHanafuda48();
+        renderHomeMemos();
+      }
+
+      function renderHanafuda48() {
+        const grid = document.getElementById('hanafuda48Grid');
+        if (!grid) return;
+        const typeColor = {
+          '光': 'bg-amber-400 text-red-950',
+          'タネ': 'bg-emerald-300 text-emerald-950',
+          '短冊': 'bg-sky-300 text-sky-950',
+          'カス': 'bg-white/20 text-white'
+        };
+        grid.innerHTML = HANAFUDA_48.map(mo => {
+          const cards = mo.cards.filter(c => currentCardFilter === 'all' || c.type === currentCardFilter);
+          if (cards.length === 0) return '';
+          return `
+            <div class="bg-black/20 rounded-2xl p-3.5 border border-white/15">
+              <div class="text-xs font-black text-amber-200 mb-2.5">${mo.m}月：${mo.plant}</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                ${cards.map(c => `
+                  <div class="bg-white/10 rounded-xl p-2 flex items-center gap-2.5 border border-white/10">
+                    ${renderHanafudaCardSvg(mo, c)}
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-white truncate">${c.name}</p>
+                      <div class="flex items-center gap-1 mt-1">
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-black ${typeColor[c.type] || ''}">${c.sub || c.type}</span>
+                        <span class="text-[10px] text-red-100 tabular-nums">${c.pts}点</span>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderHomeMemos() {
+        const list = document.getElementById('homeMemoList');
+        if (!list) return;
+        if (!state.memos || state.memos.length === 0) {
+          list.innerHTML = '<p class="text-xs text-gray-400 py-2">まだメモがありません。上の入力欄から名場面やルール追記を残せます。</p>';
+          return;
+        }
+        list.innerHTML = state.memos.map(m => `
+          <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-green-50/60 border border-green-100 text-sm">
+            <div>
+              <p class="text-gray-800 font-medium leading-relaxed">${m.text.replace(/</g, '&lt;')}</p>
+              <span class="text-[11px] text-gray-400">${m.date}</span>
+            </div>
+            <button type="button" data-delete-memo="${m.id}" class="text-gray-400 hover:text-red-600 p-1 shrink-0" title="メモを削除">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('[data-delete-memo]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.deleteMemo;
+            state.memos = state.memos.filter(x => x.id !== id);
+            saveState();
+            renderHomeMemos();
+            showToast('メモを削除しました');
+          });
+        });
+        if (window.lucide) window.lucide.createIcons();
       }
 
       // ---------- Match: 3-Player Auto Rotation Helpers ----------
@@ -1540,6 +1857,91 @@
               showToast('局の記録を取り消しました');
             });
           });
+        }
+
+        // ①② Prize & Entry Fee separate pool strip
+        const feeTotal = (state.rules.entryFee || 0) * state.members.length;
+        const champPrize = state.rules.championPrize || 0;
+        const p1 = standings[0] && m.rounds.length > 0 ? standings[0].name : '（未定）';
+        const p2 = standings[1] && m.rounds.length > 0 ? standings[1].name : '（未定）';
+        document.getElementById('matchPrizeStrip').innerHTML = `
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-extrabold">
+              🥇 1位 優勝賞金：¥${champPrize.toLocaleString()}（現在：${p1}）
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-green-100 text-green-900 font-extrabold">
+              🥈 2位 参加費配当：¥${feeTotal.toLocaleString()}（${state.members.length}人×¥${(state.rules.entryFee || 0).toLocaleString()} / 現在：${p2}）
+            </span>
+          </div>
+          <span class="text-[11px] text-gray-500">※通常の個人収支とは別枠</span>
+        `;
+
+        // ⑤ Mario-Party Awards Quick Counter Panel
+        const awardsPanel = document.getElementById('matchAwardsPanel');
+        awardsPanel.classList.toggle('hidden', !state.rules.awardsEnabled);
+        if (state.rules.awardsEnabled) {
+          if (!state.members.includes(selectedAwardPlayer)) selectedAwardPlayer = state.members[0];
+          const pillsEl = document.getElementById('awardPlayerPills');
+          pillsEl.innerHTML = state.members.map(name => `
+            <button type="button" data-award-player="${name}" class="px-3 py-1 rounded-full text-xs font-extrabold transition-colors ${
+              selectedAwardPlayer === name ? 'bg-amber-500 text-gray-950 shadow-xs' : 'bg-white border border-amber-300 text-gray-700 hover:bg-amber-100'
+            }">${name}</button>
+          `).join('');
+          pillsEl.querySelectorAll('[data-award-player]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              selectedAwardPlayer = btn.dataset.awardPlayer;
+              renderMatch();
+            });
+          });
+
+          const actEl = document.getElementById('awardActionButtons');
+          actEl.innerHTML = AWARD_TYPES.map(a => {
+            const curVal = (state.activeMatch.awards[selectedAwardPlayer] && state.activeMatch.awards[selectedAwardPlayer][a.id]) || 0;
+            return `
+              <button type="button" data-add-award="${a.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-xs font-bold text-gray-900 shadow-2xs transition-colors">
+                <span>${a.icon} ${a.label} +1</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-amber-200/80 text-amber-950 font-black tabular-nums">${curVal}</span>
+              </button>
+            `;
+          }).join('') + `
+            <button type="button" data-add-award-bulk="nokasu" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 text-xs font-black transition-colors">
+              🍂 無得点札 +5
+            </button>
+          `;
+
+          actEl.querySelectorAll('[data-add-award]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const aid = btn.dataset.addAward;
+              if (!state.activeMatch.awards[selectedAwardPlayer]) state.activeMatch.awards[selectedAwardPlayer] = {};
+              state.activeMatch.awards[selectedAwardPlayer][aid] = (state.activeMatch.awards[selectedAwardPlayer][aid] || 0) + 1;
+              saveState();
+              renderMatch();
+              const info = AWARD_TYPES.find(x => x.id === aid);
+              showToast(`${selectedAwardPlayer} に「${info ? info.label : aid}」+1 を記録！`);
+            });
+          });
+          const bulkBtn = actEl.querySelector('[data-add-award-bulk]');
+          if (bulkBtn) {
+            bulkBtn.addEventListener('click', () => {
+              if (!state.activeMatch.awards[selectedAwardPlayer]) state.activeMatch.awards[selectedAwardPlayer] = {};
+              state.activeMatch.awards[selectedAwardPlayer].nokasu = (state.activeMatch.awards[selectedAwardPlayer].nokasu || 0) + 5;
+              saveState();
+              renderMatch();
+              showToast(`${selectedAwardPlayer} に「無得点札」+5枚 を記録！`);
+            });
+          }
+
+          // Live summary of current day's leaders
+          const sumEl = document.getElementById('awardLiveSummary');
+          const leaders = AWARD_TYPES.map(a => {
+            let bestName = null, bestVal = 0;
+            state.members.forEach(mem => {
+              const v = (state.activeMatch.awards[mem] && state.activeMatch.awards[mem][a.id]) || 0;
+              if (v > bestVal) { bestVal = v; bestName = mem; }
+            });
+            return bestName ? `<span class="px-2 py-0.5 rounded-md bg-white border border-amber-200 font-bold">${a.icon} ${a.title}: ${bestName}(${bestVal}${a.unit})</span>` : '';
+          }).filter(Boolean);
+          sumEl.innerHTML = leaders.length ? leaders.join('') : '<span class="text-amber-800/70">本日のアワード記録はまだありません（該当した役や無得点札をタップ）</span>';
         }
 
         if (window.lucide) window.lucide.createIcons();
@@ -1906,6 +2308,104 @@
           `;
         }).join('');
 
+        // ①② Separate Prize & Entry Fee Pool Ledger (independent of score charts)
+        const prizeTotals = {};
+        memberList.forEach(m => { prizeTotals[m] = { name: m, wonPrize: 0, wonEntryPool: 0, paidFee: 0, firsts: 0, seconds: 0 }; });
+        let prizeSessionsCount = 0;
+        datasets.forEach(t => {
+          if (!t.prizes) return;
+          prizeSessionsCount += 1;
+          const p = t.prizes;
+          t.members.forEach(m => {
+            if (!prizeTotals[m]) prizeTotals[m] = { name: m, wonPrize: 0, wonEntryPool: 0, paidFee: 0, firsts: 0, seconds: 0 };
+            prizeTotals[m].paidFee += p.entryFeePerPerson || 0;
+          });
+          if (p.firstPlace && prizeTotals[p.firstPlace]) {
+            prizeTotals[p.firstPlace].wonPrize += p.championPrize || 0;
+            prizeTotals[p.firstPlace].firsts += 1;
+          }
+          if (p.secondPlace && prizeTotals[p.secondPlace]) {
+            prizeTotals[p.secondPlace].wonEntryPool += p.totalEntryPool || 0;
+            prizeTotals[p.secondPlace].seconds += 1;
+          }
+        });
+        const prizeList = Object.values(prizeTotals);
+        document.getElementById('statsPrizeLedgerCard').innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-extrabold text-amber-950 flex items-center gap-2">
+              <i data-lucide="coins" class="w-5 h-5 text-amber-600"></i>
+              <span>賞金・参加費の別枠収支（通常スコアとは分離）</span>
+            </h2>
+            <span class="text-xs font-bold text-amber-800">1位：優勝賞金 / 2位：参加費総額（集計対象 ${prizeSessionsCount}大会）</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            ${prizeList.map(p => {
+              const net = p.wonPrize + p.wonEntryPool - p.paidFee;
+              return `
+                <div class="bg-white rounded-xl p-3 border border-amber-200">
+                  <div class="flex items-center justify-between text-xs text-gray-500 mb-1">
+                    <span class="font-extrabold text-gray-900">${p.name}</span>
+                    <span>🥇${p.firsts} / 🥈${p.seconds}</span>
+                  </div>
+                  <p class="text-lg font-black tabular-nums ${net >= 0 ? 'text-emerald-700' : 'text-red-600'}">${net >= 0 ? '+' : '-'}¥${Math.abs(net).toLocaleString()}</p>
+                  <p class="text-[11px] text-gray-500 mt-1">受取¥${(p.wonPrize + p.wonEntryPool).toLocaleString()} / 参加費¥${p.paidFee.toLocaleString()}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        // ⑤ Lifetime Mario-Party Awards Summary (Toggleable)
+        const awardsCard = document.getElementById('statsAwardsCard');
+        awardsCard.classList.toggle('hidden', !state.rules.awardsEnabled);
+        if (state.rules.awardsEnabled) {
+          const lifeAwards = {};
+          memberList.forEach(m => { lifeAwards[m] = {}; });
+          datasets.forEach(t => {
+            if (!t.awards) return;
+            Object.entries(t.awards).forEach(([mem, map]) => {
+              if (!lifeAwards[mem]) lifeAwards[mem] = {};
+              Object.entries(map || {}).forEach(([aid, val]) => {
+                lifeAwards[mem][aid] = (lifeAwards[mem][aid] || 0) + val;
+              });
+            });
+          });
+          if (includeActive && state.activeMatch.awards) {
+            Object.entries(state.activeMatch.awards).forEach(([mem, map]) => {
+              if (!lifeAwards[mem]) lifeAwards[mem] = {};
+              Object.entries(map || {}).forEach(([aid, val]) => {
+                lifeAwards[mem][aid] = (lifeAwards[mem][aid] || 0) + val;
+              });
+            });
+          }
+          awardsCard.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="text-base font-extrabold text-gray-900 flex items-center gap-2">
+                <i data-lucide="award" class="w-5 h-5 text-amber-500"></i>
+                <span>マリパ風アワード通算記録（〇〇王ランキング）</span>
+              </h2>
+              <span class="text-xs text-gray-500">設定でON/OFF切替可</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              ${AWARD_TYPES.map(a => {
+                let bestName = '-', bestVal = 0;
+                memberList.forEach(m => {
+                  const v = (lifeAwards[m] && lifeAwards[m][a.id]) || 0;
+                  if (v > bestVal) { bestVal = v; bestName = m; }
+                });
+                return `
+                  <div class="rounded-xl bg-gray-50 border border-gray-200 p-3 text-center">
+                    <div class="text-xl mb-1">${a.icon}</div>
+                    <p class="text-[11px] font-black text-amber-900">${a.title}</p>
+                    <p class="text-sm font-extrabold text-gray-900 mt-1">${bestVal > 0 ? bestName : '-'}</p>
+                    <p class="text-xs font-bold text-gray-500 tabular-nums">${bestVal > 0 ? `${bestVal}${a.unit}` : '記録なし'}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
         if (balanceBarChart) balanceBarChart.destroy();
         const barCtx = document.getElementById('balanceBarChart').getContext('2d');
         balanceBarChart = new Chart(barCtx, {
@@ -1988,6 +2488,9 @@
         document.getElementById('ruleHanamiTsukimi').checked = state.rules.hanamiTsukimi;
         document.getElementById('ruleOverSeven').checked = state.rules.overSevenDouble;
         document.getElementById('bonusCalcModeSelect').value = state.bonus.autoMultiply ? 'auto' : 'manual';
+        document.getElementById('entryFeeInput').value = state.rules.entryFee || 0;
+        document.getElementById('championPrizeInput').value = state.rules.championPrize || 0;
+        document.getElementById('awardsEnabledCheck').checked = !!state.rules.awardsEnabled;
 
         const dist = computeBonusDistribution();
         const minIt = dist.items[0];
@@ -2213,6 +2716,7 @@
             '現在の対局ログがすべて消去されます（過去結果は消えません）。',
             () => {
               state.activeMatch.rounds = [];
+              state.activeMatch.awards = {};
               saveState();
               renderMatch();
               showToast('試合をリセットしました');
@@ -2226,26 +2730,108 @@
             return;
           }
           openConfirmModal(
-            '大会を確定して過去結果に保存しますか？',
-            `「${state.activeMatch.title}」（全${state.activeMatch.rounds.length}局）を過去結果と個人収支に反映します。`,
+            'その日の大会を終了して表彰しますか？',
+            `「${state.activeMatch.title}」（全${state.activeMatch.rounds.length}局）を確定保存し、優勝賞金・参加費配当とマリパ風〇〇王の表彰を行います。`,
             () => {
               const today = new Date();
               const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-              state.history.unshift({
+              const standings = computeMatchBalances(state.members, state.activeMatch.rounds);
+              const entryFee = state.rules.entryFee || 0;
+              const champPrize = state.rules.championPrize || 0;
+              const prizeRecord = {
+                entryFeePerPerson: entryFee,
+                totalEntryPool: entryFee * state.members.length,
+                championPrize: champPrize,
+                firstPlace: standings[0] ? standings[0].name : null,
+                secondPlace: standings[1] ? standings[1].name : null
+              };
+              const savedTournament = {
                 id: 't-' + Date.now(),
                 title: state.activeMatch.title || `${today.getFullYear()}年 花札大会`,
                 date: dateStr,
                 rate: state.activeMatch.rate,
                 members: [...state.members],
-                rounds: [...state.activeMatch.rounds]
-              });
+                rounds: [...state.activeMatch.rounds],
+                prizes: prizeRecord,
+                awards: JSON.parse(JSON.stringify(state.activeMatch.awards || {}))
+              };
+              state.history.unshift(savedTournament);
               state.activeMatch.rounds = [];
+              state.activeMatch.awards = {};
               saveState();
-              showToast('大会結果を保存しました！');
-              switchView('history');
-            }
+              showCeremonyModal(savedTournament, standings);
+            },
+            '大会を終了して表彰する！'
           );
         });
+
+        function showCeremonyModal(tournament, standings) {
+          document.getElementById('ceremonyTitle').textContent = `${tournament.title} 結果発表！`;
+          const p = tournament.prizes;
+          let awardsHtml = '';
+          if (state.rules.awardsEnabled && tournament.awards) {
+            const winners = AWARD_TYPES.map(a => {
+              let best = [], maxV = 0;
+              tournament.members.forEach(mem => {
+                const v = (tournament.awards[mem] && tournament.awards[mem][a.id]) || 0;
+                if (v > maxV) { maxV = v; best = [mem]; }
+                else if (v > 0 && v === maxV) best.push(mem);
+              });
+              if (maxV === 0) return '';
+              return `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200">
+                  <div class="flex items-center gap-2">
+                    <span class="text-lg">${a.icon}</span>
+                    <div>
+                      <p class="text-xs font-black text-amber-900">${a.title}</p>
+                      <p class="text-[11px] text-amber-700">${a.label} 最多記録</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-sm font-black text-gray-900">${best.join('・')}</p>
+                    <p class="text-xs font-bold text-red-700 tabular-nums">${maxV}${a.unit}</p>
+                  </div>
+                </div>
+              `;
+            }).filter(Boolean);
+            awardsHtml = `
+              <div>
+                <h4 class="text-sm font-extrabold text-gray-900 mb-2">🌟 マリパ風 特別アワード表彰</h4>
+                <div class="space-y-2">${winners.length ? winners.join('') : '<p class="text-xs text-gray-500">この日の特別アワード記録はありませんでした。</p>'}</div>
+              </div>
+            `;
+          }
+
+          document.getElementById('ceremonyBody').innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-100 to-yellow-50 border-2 border-amber-400">
+                <p class="text-xs font-black text-amber-900 mb-1">🥇 1位 優勝賞金（別枠）</p>
+                <p class="text-xl font-black text-gray-900">${p.firstPlace || '-'}</p>
+                <p class="text-base font-extrabold text-red-700 tabular-nums mt-1">賞金 ¥${p.championPrize.toLocaleString()}</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-300">
+                <p class="text-xs font-black text-green-900 mb-1">🥈 2位 参加費配当（別枠）</p>
+                <p class="text-xl font-black text-gray-900">${p.secondPlace || '-'}</p>
+                <p class="text-base font-extrabold text-emerald-700 tabular-nums mt-1">参加費プール ¥${p.totalEntryPool.toLocaleString()}</p>
+              </div>
+            </div>
+            <div class="bg-gray-50 rounded-2xl p-3.5 border border-gray-200">
+              <p class="text-xs font-bold text-gray-600 mb-2">本日の最終スコア順位</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${standings.map((s, idx) => `
+                  <div class="bg-white rounded-lg p-2 border border-gray-200 text-center">
+                    <div class="text-[11px] font-bold text-gray-500">${idx + 1}位 ${s.name}</div>
+                    <div class="text-sm font-black tabular-nums ${s.score >= 0 ? 'text-emerald-700' : 'text-red-600'}">${formatSignedScore(s.score)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            ${awardsHtml}
+          `;
+          document.getElementById('ceremonyModal').classList.remove('hidden');
+          if (window.confetti) window.confetti({ particleCount: 110, spread: 80, origin: { y: 0.55 } });
+          if (window.lucide) window.lucide.createIcons();
+        }
 
         // Bonus Gacha Events
         document.getElementById('spinGachaBtn').addEventListener('click', spinGacha);
@@ -2311,6 +2897,9 @@
           state.rules.hanamiTsukimi = document.getElementById('ruleHanamiTsukimi').checked;
           state.rules.overSevenDouble = document.getElementById('ruleOverSeven').checked;
           state.bonus.autoMultiply = document.getElementById('bonusCalcModeSelect').value === 'auto';
+          state.rules.entryFee = Math.max(0, Number(document.getElementById('entryFeeInput').value) || 0);
+          state.rules.championPrize = Math.max(0, Number(document.getElementById('championPrizeInput').value) || 0);
+          state.rules.awardsEnabled = document.getElementById('awardsEnabledCheck').checked;
           state.activeMatch.rate = state.rules.defaultRate;
           saveState();
           renderSettings();
@@ -2368,6 +2957,38 @@
         });
 
         document.getElementById('modalCancelBtn').addEventListener('click', closeConfirmModal);
+        document.querySelectorAll('.card-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentCardFilter = btn.dataset.cardFilter;
+            document.querySelectorAll('.card-filter-btn').forEach(b => {
+              const active = b.dataset.cardFilter === currentCardFilter;
+              b.className = `card-filter-btn px-3 py-1 rounded-lg text-xs font-bold ${
+                active ? 'bg-white text-red-900' : 'bg-white/15 text-white hover:bg-white/25'
+              }`;
+            });
+            renderHanafuda48();
+          });
+        });
+
+        document.getElementById('homeMemoForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const input = document.getElementById('homeMemoInput');
+          const text = input.value.trim();
+          if (!text) return;
+          const today = new Date();
+          const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+          state.memos.unshift({ id: 'm-' + Date.now(), text, date: dateStr });
+          input.value = '';
+          saveState();
+          renderHomeMemos();
+          showToast('メモを追加しました');
+        });
+
+        document.getElementById('ceremonyCloseBtn').addEventListener('click', () => {
+          document.getElementById('ceremonyModal').classList.add('hidden');
+          switchView('history');
+        });
+
         document.getElementById('modalConfirmBtn').addEventListener('click', () => {
           const fn = pendingModalAction;
           closeConfirmModal();
