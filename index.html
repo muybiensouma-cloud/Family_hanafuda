@@ -699,12 +699,12 @@
 
               <div class="grid grid-cols-3 gap-2.5">
                 <div>
-                  <label for="bonusMinInput" class="block text-xs font-bold text-gray-600 mb-1">最小倍率</label>
-                  <input id="bonusMinInput" type="number" min="2" max="50" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-bold tabular-nums" />
+                  <label for="bonusMinInput" class="block text-xs font-bold text-gray-600 mb-1">最小倍率 (5刻み)</label>
+                  <input id="bonusMinInput" type="number" min="5" max="200" step="5" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-bold tabular-nums" />
                 </div>
                 <div>
-                  <label for="bonusMaxInput" class="block text-xs font-bold text-gray-600 mb-1">最大倍率</label>
-                  <input id="bonusMaxInput" type="number" min="2" max="50" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-bold tabular-nums" />
+                  <label for="bonusMaxInput" class="block text-xs font-bold text-gray-600 mb-1">最大倍率 (5刻み)</label>
+                  <input id="bonusMaxInput" type="number" min="5" max="200" step="5" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-bold tabular-nums" />
                 </div>
                 <div>
                   <label for="bonusDailyRoundsInput" class="block text-xs font-bold text-gray-600 mb-1">1日想定試合数</label>
@@ -976,12 +976,12 @@
       ];
 
       const AWARD_TYPES = [
-        { id: 'aotan', label: '青短', title: 'あおたん王', icon: '🟦', unit: '回' },
-        { id: 'akatan', label: '赤短', title: 'あかたん王', icon: '🟥', unit: '回' },
-        { id: 'inoshikacho', label: '猪鹿蝶', title: '猪鹿蝶マスター', icon: '🐗', unit: '回' },
-        { id: 'hikari', label: '光役', title: '光の貴公子', icon: '✨', unit: '回' },
-        { id: 'fuke', label: 'フケ勝ち', title: 'フケ番長', icon: '🃏', unit: '回' },
-        { id: 'nokasu', label: '無得点札', title: 'カスコレクター王', icon: '🍂', unit: '枚', isCount: true }
+        { id: 'aotan', label: '青短', title: 'あおたん王', accent: 'border-blue-600 text-blue-900 bg-blue-50', unit: '回' },
+        { id: 'akatan', label: '赤短', title: 'あかたん王', accent: 'border-red-600 text-red-900 bg-red-50', unit: '回' },
+        { id: 'inoshikacho', label: '猪鹿蝶', title: '猪鹿蝶マスター', accent: 'border-emerald-600 text-emerald-900 bg-emerald-50', unit: '回' },
+        { id: 'hikari', label: '光役', title: '光の貴公子', accent: 'border-amber-500 text-amber-900 bg-amber-50', unit: '回' },
+        { id: 'fuke', label: 'フケ勝ち', title: 'フケ番長', accent: 'border-purple-600 text-purple-900 bg-purple-50', unit: '回' },
+        { id: 'nokasu', label: '無得点札', title: 'カスコレクター王', accent: 'border-stone-500 text-stone-800 bg-stone-100', unit: '枚', isCount: true }
       ];
 
       // All 48 Hanafuda Cards (12 months x 4 cards)
@@ -1239,12 +1239,21 @@
       let selectedAwardPlayer = state.members[0] || '父';
       let pendingCardUploadKey = null;
 
-      // ---------- Weighted Gacha Probability Distribution ----------
+      // ---------- Weighted Gacha Probability Distribution (5x step, lower-heavy mean ~25% of max) ----------
+      function snapToFive(val, fallback) {
+        const n = Number(val);
+        if (!Number.isFinite(n) || n < 5) return fallback;
+        return Math.max(5, Math.round(n / 5) * 5);
+      }
+
       function computeBonusDistribution(overrides) {
         const src = overrides || state.bonus;
-        const minM = Math.max(2, Number(src.minMultiplier) || 5);
-        const maxM = Math.max(minM, Number(src.maxMultiplier) || 10);
-        const count = maxM - minM + 1;
+        const minM = snapToFive(src.minMultiplier, 5);
+        const maxM = Math.max(minM, snapToFive(src.maxMultiplier, 10));
+        const values = [];
+        for (let v = minM; v <= maxM; v += 5) values.push(v);
+        const count = values.length;
+
         const dailyRounds = Math.max(5, Number(src.dailyExpectedRounds) || 38);
         const chance = Math.max(1, Number(src.chancePercent) || 25) / 100;
         const expectedSpinsPerDay = Math.max(1, dailyRounds * chance);
@@ -1253,26 +1262,35 @@
           return {
             items: [{ mult: minM, prob: 1 }],
             expectedSpinsPerDay,
-            maxDailyHitProb: 1 - Math.pow(0, expectedSpinsPerDay)
+            expectedMean: minM,
+            maxDailyHitProb: 1
           };
         }
 
-        // Target probability for maxM: ~1 hit per day (1 / expectedSpinsPerDay),
-        // capped below uniform (0.75 / count) so higher multipliers are always strictly rarer than lower ones.
-        const uniformP = 1 / count;
-        const targetMaxP = Math.max(0.005, Math.min(1 / expectedSpinsPerDay, uniformP * 0.72));
+        // Target mean: ~25% of max (e.g. min=5, max=100 -> exact mean = 25.0x), strictly below uniform midpoint
+        const uniformMean = (minM + maxM) / 2;
+        const targetMean = Math.min(
+          uniformMean - 0.05,
+          Math.max(minM + 0.21 * (maxM - minM), maxM * 0.25)
+        );
 
-        // Solve geometric decay w_i = r^i (0 < r < 1) via bisection so p_last = r^(count-1) / sum(r^i) == targetMaxP
-        let lo = 0.05;
+        // Solve geometric decay w_i = r^i (0 < r < 1) via bisection so E[M] == targetMean
+        let lo = 0.0001;
         let hi = 0.9999;
-        for (let iter = 0; iter < 50; iter++) {
+        for (let iter = 0; iter < 60; iter++) {
           const mid = (lo + hi) / 2;
-          let sum = 0;
-          for (let i = 0; i < count; i++) sum += Math.pow(mid, i);
-          const pLast = Math.pow(mid, count - 1) / sum;
-          if (pLast < targetMaxP) lo = mid;
+          let sumW = 0;
+          let sumWM = 0;
+          for (let i = 0; i < count; i++) {
+            const w = Math.pow(mid, i);
+            sumW += w;
+            sumWM += w * values[i];
+          }
+          const mean = sumWM / sumW;
+          if (mean < targetMean) lo = mid;
           else hi = mid;
         }
+
         const r = (lo + hi) / 2;
         const weights = [];
         let totalW = 0;
@@ -1282,12 +1300,13 @@
           totalW += w;
         }
         const items = weights.map((w, i) => ({
-          mult: minM + i,
+          mult: values[i],
           prob: w / totalW
         }));
+        const expectedMean = items.reduce((acc, it) => acc + it.mult * it.prob, 0);
         const pMax = items[items.length - 1].prob;
         const maxDailyHitProb = 1 - Math.pow(1 - pMax, expectedSpinsPerDay);
-        return { items, expectedSpinsPerDay, maxDailyHitProb };
+        return { items, expectedSpinsPerDay, expectedMean, maxDailyHitProb };
       }
 
       function rollWeightedMultiplier() {
@@ -1969,7 +1988,7 @@
               : '';
             return `
               <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-amber-300 text-xs font-bold text-gray-900 shadow-2xs">
-                <span class="mr-0.5">${a.icon} ${a.label}</span>
+                <span class="mr-0.5">${a.label}</span>
                 <button type="button" data-award-delta="${a.id}" data-delta="-1" class="w-6 h-6 rounded-lg bg-gray-100 hover:bg-red-100 text-gray-700 hover:text-red-700 font-black flex items-center justify-center transition-colors" title="1減らす">−</button>
                 <span class="min-w-6 text-center px-1 py-0.5 rounded-md bg-amber-100 text-amber-950 font-black tabular-nums">${curVal}</span>
                 <button type="button" data-award-delta="${a.id}" data-delta="1" class="w-6 h-6 rounded-lg bg-amber-400 hover:bg-amber-500 text-gray-950 font-black flex items-center justify-center transition-colors" title="1増やす">＋</button>
@@ -2003,7 +2022,7 @@
               const v = (state.activeMatch.awards[mem] && state.activeMatch.awards[mem][a.id]) || 0;
               if (v > bestVal) { bestVal = v; bestName = mem; }
             });
-            return bestName ? `<span class="px-2 py-0.5 rounded-md bg-white border border-amber-200 font-bold">${a.icon} ${a.title}: ${bestName}(${bestVal}${a.unit})</span>` : '';
+            return bestName ? `<span class="px-2 py-0.5 rounded-md bg-white border border-amber-200 font-bold">${a.title}: ${bestName} (${bestVal}${a.unit})</span>` : '';
           }).filter(Boolean);
           sumEl.innerHTML = leaders.length ? leaders.join('') : '<span class="text-amber-800/70">本日のアワード記録はまだありません（該当した役や無得点札をタップ）</span>';
         }
@@ -2015,8 +2034,8 @@
       function updateBonusProbPreview(useLiveInputs = false) {
         let params = state.bonus;
         if (useLiveInputs) {
-          const minVal = Math.max(2, Number(document.getElementById('bonusMinInput').value) || 2);
-          const maxVal = Math.max(minVal, Number(document.getElementById('bonusMaxInput').value) || minVal);
+          const minVal = snapToFive(document.getElementById('bonusMinInput').value, 5);
+          const maxVal = Math.max(minVal, snapToFive(document.getElementById('bonusMaxInput').value, minVal));
           const dailyVal = Math.max(5, Number(document.getElementById('bonusDailyRoundsInput').value) || 38);
           const chanceVal = Math.max(1, Number(document.getElementById('bonusChanceRange').value) || 25);
           params = {
@@ -2027,16 +2046,18 @@
           };
         }
 
+        const dist = computeBonusDistribution(params);
+        const firstItem = dist.items[0];
+        const maxItem = dist.items[dist.items.length - 1];
+
         const hintEl = document.getElementById('gachaRangeHint');
         if (hintEl) {
-          hintEl.textContent = `排出レンジ：${params.minMultiplier}倍 〜 ${params.maxMultiplier}倍`;
+          hintEl.textContent = `排出レンジ：${firstItem.mult}倍 〜 ${maxItem.mult}倍（5倍刻み）`;
         }
 
-        const dist = computeBonusDistribution(params);
-        const maxItem = dist.items[dist.items.length - 1];
         const badgeEl = document.getElementById('bonusMaxDailyProbBadge');
         if (badgeEl) {
-          badgeEl.textContent = `最大×${maxItem.mult}倍：1日1回以上 発生率 約${Math.round(dist.maxDailyHitProb * 100)}%`;
+          badgeEl.textContent = `期待平均：約${dist.expectedMean.toFixed(1)}倍`;
         }
 
         const chipsEl = document.getElementById('bonusProbChips');
@@ -2458,11 +2479,13 @@
                   if (v > bestVal) { bestVal = v; bestName = m; }
                 });
                 return `
-                  <div class="rounded-xl bg-gray-50 border border-gray-200 p-3 text-center">
-                    <div class="text-xl mb-1">${a.icon}</div>
-                    <p class="text-[11px] font-black text-amber-900">${a.title}</p>
-                    <p class="text-sm font-extrabold text-gray-900 mt-1">${bestVal > 0 ? bestName : '-'}</p>
-                    <p class="text-xs font-bold text-gray-500 tabular-nums">${bestVal > 0 ? `${bestVal}${a.unit}` : '記録なし'}</p>
+                  <div class="rounded-xl bg-white border border-gray-200 border-t-4 ${a.accent.split(' ')[0]} p-3.5 text-left shadow-2xs">
+                    <p class="text-[11px] font-extrabold text-gray-500 tracking-wide">${a.label}</p>
+                    <p class="text-xs font-black text-gray-900 mt-0.5">${a.title}</p>
+                    <div class="mt-2.5 pt-2 border-t border-gray-100 flex items-baseline justify-between">
+                      <span class="text-sm font-black text-gray-900">${bestVal > 0 ? bestName : '-'}</span>
+                      <span class="text-xs font-bold text-gray-600 tabular-nums">${bestVal > 0 ? `${bestVal}${a.unit}` : '記録なし'}</span>
+                    </div>
                   </div>
                 `;
               }).join('')}
@@ -2566,7 +2589,7 @@
           </div>
           <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
             <p class="font-extrabold text-gray-900 mb-1">2. ボーナスアップ変革の抽選＆確率分布仕様</p>
-            <p>ランダム発動がONのとき、毎局記録後に<strong>${state.bonus.chancePercent}%</strong>でボーナス局が発動し、ポップアップ通知が表示されます。ガチャは高倍率ほどレアになる幾何減衰分布を採用しており、現在の設定（${state.bonus.minMultiplier}〜${state.bonus.maxMultiplier}倍 / 1日想定${state.bonus.dailyExpectedRounds}試合・ガチャ約${dist.expectedSpinsPerDay.toFixed(1)}回）では、最小<strong>×${minIt.mult}倍が${(minIt.prob * 100).toFixed(1)}%</strong>、最大<strong>×${maxIt.mult}倍が${(maxIt.prob * 100).toFixed(2)}%</strong>（1日で最大倍率が1回以上出る確率：<strong>約${Math.round(dist.maxDailyHitProb * 100)}%</strong>）となります。</p>
+            <p>ランダム発動がONのとき、毎局記録後に<strong>${state.bonus.chancePercent}%</strong>でボーナス局が発動し、ポップアップ通知が表示されます。ガチャは高倍率ほどレアになる幾何減衰分布を採用しており、現在の設定（${state.bonus.minMultiplier}〜${state.bonus.maxMultiplier}倍 / 1日想定${state.bonus.dailyExpectedRounds}試合・ガチャ約${dist.expectedSpinsPerDay.toFixed(1)}回）では、5倍刻みで排出され、期待平均は<strong>約${dist.expectedMean.toFixed(1)}倍</strong>（最小<strong>×${minIt.mult}倍：${(minIt.prob * 100).toFixed(1)}%</strong>、最大<strong>×${maxIt.mult}倍：${(maxIt.prob * 100).toFixed(2)}%</strong>）となるよう後半ほど確率が下がる傾斜分布になっています。</p>
           </div>
           <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
             <p class="font-extrabold text-gray-900 mb-1">3. ボーナス倍率のスコア計算方式</p>
@@ -2843,13 +2866,10 @@
               });
               if (maxV === 0) return '';
               return `
-                <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200">
-                  <div class="flex items-center gap-2">
-                    <span class="text-lg">${a.icon}</span>
-                    <div>
-                      <p class="text-xs font-black text-amber-900">${a.title}</p>
-                      <p class="text-[11px] text-amber-700">${a.label} 最多記録</p>
-                    </div>
+                <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-gray-200 border-l-4 ${a.accent.split(' ')[0]}">
+                  <div>
+                    <p class="text-xs font-black text-gray-900">${a.title}</p>
+                    <p class="text-[11px] text-gray-500">${a.label} 最多記録</p>
                   </div>
                   <div class="text-right">
                     <p class="text-sm font-black text-gray-900">${best.join('・')}</p>
@@ -2860,7 +2880,7 @@
             }).filter(Boolean);
             awardsHtml = `
               <div>
-                <h4 class="text-sm font-extrabold text-gray-900 mb-2">🌟 特別アワード表彰</h4>
+                <h4 class="text-sm font-extrabold text-gray-900 mb-2">特別アワード表彰</h4>
                 <div class="space-y-2">${winners.length ? winners.join('') : '<p class="text-xs text-gray-500">この日の特別アワード記録はありませんでした。</p>'}</div>
               </div>
             `;
@@ -2913,8 +2933,8 @@
           document.getElementById(id).addEventListener('input', () => updateBonusProbPreview(true));
         });
         document.getElementById('saveBonusConfigBtn').addEventListener('click', () => {
-          const minM = Math.max(2, Number(document.getElementById('bonusMinInput').value) || 5);
-          const maxM = Math.max(minM, Number(document.getElementById('bonusMaxInput').value) || 10);
+          const minM = snapToFive(document.getElementById('bonusMinInput').value, 5);
+          const maxM = Math.max(minM, snapToFive(document.getElementById('bonusMaxInput').value, 10));
           state.bonus.randomEnabled = document.getElementById('bonusRandomToggle').checked;
           state.bonus.chancePercent = Number(document.getElementById('bonusChanceRange').value) || 25;
           state.bonus.minMultiplier = minM;
