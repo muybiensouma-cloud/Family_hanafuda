@@ -9,7 +9,28 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Yuji+Boku&display=swap');
+
+    .shuji-title {
+      font-family: 'Yuji Boku', 'YuMincho', 'Hiragino Mincho ProN', 'Shippori Mincho', serif;
+      letter-spacing: 0.14em;
+      color: #16120f;
+      text-shadow:
+        0 0 18px rgba(247, 241, 227, 0.96),
+        0 0 36px rgba(247, 241, 227, 0.9),
+        0 2px 6px rgba(247, 241, 227, 0.95),
+        0 5px 14px rgba(22, 18, 15, 0.22);
+    }
+
+    .shuji-hanko {
+      font-family: 'Yuji Boku', 'YuMincho', 'Hiragino Mincho ProN', serif;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      color: #c81e1e;
+      border: 2px solid #c81e1e;
+      background: rgba(250, 245, 234, 0.86);
+      box-shadow: 0 2px 8px rgba(22, 18, 15, 0.16);
+    }
 
     body {
       font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -195,6 +216,23 @@
           </div>
         </div>
 
+      </div>
+
+      <!-- Full-bleed Edge-to-Edge Real Choju-jinbutsu-giga Scroll with Calligraphy Overlay -->
+      <div id="emakiStageWrapper" title="クリックで一時停止 / 再開" class="relative w-full h-64 sm:h-80 md:h-[360px] lg:h-[400px] bg-[#d9cfb8] overflow-hidden select-none cursor-pointer mb-8">
+        <div id="emakiScrollViewport" class="w-full h-full overflow-hidden relative">
+          <div id="emakiScrollTrack" class="flex flex-nowrap items-stretch h-full will-change-transform"></div>
+        </div>
+        <!-- Calligraphy '花札' Overlay -->
+        <div id="emakiCalligraphyOverlay" class="pointer-events-none select-none absolute inset-0 z-20 flex items-center justify-center">
+          <div class="inline-flex items-end gap-2 sm:gap-3 px-4">
+            <span class="shuji-title text-6xl sm:text-7xl md:text-8xl lg:text-[6.5rem] leading-none font-normal">花札</span>
+            <span class="shuji-hanko text-[11px] sm:text-xs font-bold leading-none px-1 py-1.5 rounded-[3px] mb-1.5 sm:mb-2.5 tracking-widest">伊藤</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-3">
         <!-- Section Heading: 花札のルール -->
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-xl sm:text-2xl font-bold text-gray-900">花札のルール</h2>
@@ -939,6 +977,24 @@
             <p class="text-xs text-gray-500 mt-1">OFFにすると試合画面や個人収支から細かいカウント欄が非表示になり、シンプルに使えます。</p>
           </div>
 
+          <!-- ⑥ Home Choju-giga Scroll Settings (Colorize ON/OFF & Speed) -->
+          <div class="mt-4 pt-4 border-t border-gray-100 space-y-3">
+            <h3 class="text-sm font-extrabold text-gray-900">ホーム絵巻（国宝『鳥獣人物戯画』甲巻）の設定</h3>
+            <label class="inline-flex items-center gap-2.5 text-sm font-bold text-gray-900 cursor-pointer">
+              <input id="emakiColorizeCheck" type="checkbox" class="rounded text-emerald-600 w-4 h-4" />
+              <span>絵巻のカラー着色（蛙の緑・猿や鹿の茶・狐の橙・白兎・蓮の葉）をONにする</span>
+            </label>
+            <p class="text-xs text-gray-500 -mt-1.5">ONにすると墨線を活かしたまま、蛙（緑・青緑）・兎（白）・猿や鹿（茶・赤顔）・狐（橙）・蓮の葉（黄緑）の配色を重ねます（OFFで原本の白黒墨画表示）。</p>
+            <div class="max-w-xs">
+              <label for="emakiSpeedSelect" class="block text-xs font-bold text-gray-600 mb-1">絵巻の流れるスピード</label>
+              <select id="emakiSpeedSelect" class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm font-bold bg-white focus:ring-2 focus:ring-red-500 outline-none">
+                <option value="0.6">超ゆっくり（じっくり鑑賞）</option>
+                <option value="1">ゆっくり（標準）</option>
+                <option value="1.8">やや速め</option>
+              </select>
+            </div>
+          </div>
+
           <button id="saveRulesBtn" type="button" class="mt-4 px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-bold transition-colors">ルールを保存</button>
         </div>
 
@@ -1233,7 +1289,7 @@
         `
       };
 
-      const INITIAL_2026_HISTORY = window.FAMILY_HANAFUDA_DATA_2026 || [];
+      const INITIAL_2026_HISTORY = window.INITIAL_2026_HISTORY_DATA || [];
 
       function createDefaultState() {
         return {
@@ -1245,7 +1301,9 @@
             overSevenDouble: true,
             entryFee: 500,
             championPrize: 2000,
-            awardsEnabled: true
+            awardsEnabled: true,
+            emakiColorize: true,
+            emakiSpeed: 1
           },
           memos: [
             { id: 'm-init', text: '2026年大会は最終日に父が大逆転優勝！今年も楽しく勝負しましょう！', date: '2026-12-31' }
@@ -1298,6 +1356,8 @@
           if (typeof parsed.rules.entryFee !== 'number') parsed.rules.entryFee = 500;
           if (typeof parsed.rules.championPrize !== 'number') parsed.rules.championPrize = 2000;
           if (typeof parsed.rules.awardsEnabled !== 'boolean') parsed.rules.awardsEnabled = true;
+          if (typeof parsed.rules.emakiColorize !== 'boolean') parsed.rules.emakiColorize = true;
+          if (typeof parsed.rules.emakiSpeed !== 'number' || !Number.isFinite(parsed.rules.emakiSpeed)) parsed.rules.emakiSpeed = 1;
           if (!Array.isArray(parsed.memos)) parsed.memos = createDefaultState().memos;
           if (!parsed.activeMatch.awards) parsed.activeMatch.awards = {};
           if (!parsed.customCardImages || typeof parsed.customCardImages !== 'object') parsed.customCardImages = {};
@@ -3129,6 +3189,10 @@
         document.getElementById('entryFeeInput').value = state.rules.entryFee || 0;
         document.getElementById('championPrizeInput').value = state.rules.championPrize || 0;
         document.getElementById('awardsEnabledCheck').checked = !!state.rules.awardsEnabled;
+        const emakiColEl = document.getElementById('emakiColorizeCheck');
+        if (emakiColEl) emakiColEl.checked = !!state.rules.emakiColorize;
+        const emakiSpdEl = document.getElementById('emakiSpeedSelect');
+        if (emakiSpdEl) emakiSpdEl.value = String(state.rules.emakiSpeed || 1);
 
         const dist = computeBonusDistribution();
         const minIt = dist.items[0];
@@ -3652,6 +3716,12 @@
           state.rules.entryFee = Math.max(0, Number(document.getElementById('entryFeeInput').value) || 0);
           state.rules.championPrize = Math.max(0, Number(document.getElementById('championPrizeInput').value) || 0);
           state.rules.awardsEnabled = document.getElementById('awardsEnabledCheck').checked;
+          const emakiColEl = document.getElementById('emakiColorizeCheck');
+          if (emakiColEl) state.rules.emakiColorize = emakiColEl.checked;
+          const emakiSpdEl = document.getElementById('emakiSpeedSelect');
+          if (emakiSpdEl) state.rules.emakiSpeed = Number(emakiSpdEl.value) || 1;
+          emakiState.speed = state.rules.emakiSpeed || 1;
+          applyEmakiColorizeState();
           state.activeMatch.rate = state.rules.defaultRate;
           saveState();
           renderSettings();
@@ -3863,13 +3933,285 @@
         });
       }
 
+      // ---------- Real National Treasure Choju-jinbutsu-giga Scroll Infinite Loop Engine ----------
+      // Color palette matched to user reference:
+      // Frog: #2FA345 / #47B549, Frog-Buddha: #4AB4B8 on #A8C943 lotus, Rabbit: bright #FFFFFF,
+      // Monkey: #9E683F + #D94B43 face, Deer: #8C5A30, Fox: #E69844 + #7D848B robe,
+      // Owl: #8E7458, Lotus/Reeds: #63B349 / #A5C944, Wood/Palanquin: #C59460 + #D9483B
+      const REAL_EMAKI_STRIPS = [
+        {
+          url: 'https://upload.wikimedia.org/wikipedia/commons/0/08/Chouju_1st_scroll-01.jpg',
+          w: 2788, h: 405,
+          caption: '第1〜4紙前半：谷川の水遊び・鹿に乗る兎',
+          tintBlobs: [
+            { cx: 14, cy: 62, rx: 9, ry: 20, fill: '#9E683F', op: 0.46 },
+            { cx: 15, cy: 48, rx: 4, ry: 9, fill: '#D94B43', op: 0.36 },
+            { cx: 28, cy: 52, rx: 10, ry: 18, fill: '#63B349', op: 0.42 },
+            { cx: 45, cy: 66, rx: 12, ry: 20, fill: '#8C5A30', op: 0.48 },
+            { cx: 64, cy: 58, rx: 10, ry: 20, fill: '#2FA345', op: 0.48 },
+            { cx: 78, cy: 62, rx: 11, ry: 20, fill: '#8C5A30', op: 0.46 },
+            { cx: 90, cy: 46, rx: 9, ry: 18, fill: '#63B349', op: 0.42 }
+          ],
+          lightBlobs: [
+            { cx: 34, cy: 58, rx: 8, ry: 18, op: 0.42 },
+            { cx: 53, cy: 46, rx: 8, ry: 18, op: 0.46 },
+            { cx: 82, cy: 44, rx: 8, ry: 16, op: 0.42 }
+          ]
+        },
+        {
+          url: 'https://upload.wikimedia.org/wikipedia/commons/e/e9/Chouju_1st_scroll-02.jpg',
+          w: 2905, h: 410,
+          caption: '第4後半〜7紙：兎と蛙の賭弓（蓮の葉の的）',
+          tintBlobs: [
+            { cx: 15, cy: 56, rx: 10, ry: 22, fill: '#2FA345', op: 0.52 },
+            { cx: 30, cy: 50, rx: 9, ry: 20, fill: '#A5C944', op: 0.48 },
+            { cx: 30, cy: 50, rx: 4, ry: 10, fill: '#D9483B', op: 0.36 },
+            { cx: 50, cy: 62, rx: 11, ry: 22, fill: '#47B549', op: 0.50 },
+            { cx: 68, cy: 54, rx: 10, ry: 20, fill: '#E69844', op: 0.44 },
+            { cx: 84, cy: 60, rx: 11, ry: 22, fill: '#2FA345', op: 0.50 }
+          ],
+          lightBlobs: [
+            { cx: 22, cy: 58, rx: 7, ry: 18, op: 0.44 },
+            { cx: 60, cy: 56, rx: 8, ry: 18, op: 0.44 },
+            { cx: 92, cy: 54, rx: 7, ry: 18, op: 0.42 }
+          ]
+        },
+        {
+          url: 'https://upload.wikimedia.org/wikipedia/commons/b/bc/Chouju_1st_scroll-03.jpg',
+          w: 2555, h: 414,
+          caption: '第8〜10紙：宴の準備（唐櫃・酒甕）',
+          tintBlobs: [
+            { cx: 18, cy: 62, rx: 11, ry: 22, fill: '#C59460', op: 0.48 },
+            { cx: 22, cy: 56, rx: 5, ry: 10, fill: '#D9483B', op: 0.34 },
+            { cx: 40, cy: 58, rx: 10, ry: 22, fill: '#2FA345', op: 0.50 },
+            { cx: 60, cy: 62, rx: 11, ry: 22, fill: '#C59460', op: 0.46 },
+            { cx: 76, cy: 56, rx: 10, ry: 22, fill: '#9E683F', op: 0.46 },
+            { cx: 90, cy: 48, rx: 9, ry: 20, fill: '#63B349', op: 0.44 }
+          ],
+          lightBlobs: [
+            { cx: 28, cy: 54, rx: 8, ry: 18, op: 0.46 },
+            { cx: 50, cy: 56, rx: 8, ry: 18, op: 0.46 }
+          ]
+        },
+        {
+          url: 'https://upload.wikimedia.org/wikipedia/commons/0/0d/Chouju_1st_scroll-04.jpg',
+          w: 4323, h: 405,
+          caption: '第11〜16紙前半：逃げる猿を追う兎と蛙',
+          tintBlobs: [
+            { cx: 12, cy: 58, rx: 8, ry: 22, fill: '#2FA345', op: 0.52 },
+            { cx: 24, cy: 56, rx: 9, ry: 22, fill: '#9E683F', op: 0.48 },
+            { cx: 25, cy: 44, rx: 4, ry: 9, fill: '#D94B43', op: 0.38 },
+            { cx: 40, cy: 36, rx: 9, ry: 16, fill: '#63B349', op: 0.48 },
+            { cx: 42, cy: 64, rx: 8, ry: 20, fill: '#47B549', op: 0.50 },
+            { cx: 58, cy: 58, rx: 9, ry: 20, fill: '#8C5A30', op: 0.46 },
+            { cx: 74, cy: 56, rx: 9, ry: 22, fill: '#E69844', op: 0.44 },
+            { cx: 88, cy: 60, rx: 9, ry: 22, fill: '#2FA345', op: 0.50 }
+          ],
+          lightBlobs: [
+            { cx: 33, cy: 54, rx: 6, ry: 18, op: 0.44 },
+            { cx: 51, cy: 56, rx: 7, ry: 18, op: 0.46 },
+            { cx: 66, cy: 52, rx: 6, ry: 18, op: 0.44 }
+          ]
+        },
+        {
+          url: 'https://upload.wikimedia.org/wikipedia/commons/5/54/Chouju_1st_scroll-05.jpg',
+          w: 1868, h: 408,
+          caption: '第16後半〜18紙：兎と蛙の相撲対決',
+          tintBlobs: [
+            { cx: 18, cy: 60, rx: 11, ry: 22, fill: '#2FA345', op: 0.52 },
+            { cx: 56, cy: 58, rx: 12, ry: 24, fill: '#2FA345', op: 0.54 },
+            { cx: 78, cy: 56, rx: 11, ry: 22, fill: '#8E7458', op: 0.46 },
+            { cx: 90, cy: 64, rx: 9, ry: 20, fill: '#63B349', op: 0.44 }
+          ],
+          lightBlobs: [
+            { cx: 38, cy: 54, rx: 10, ry: 22, op: 0.50 },
+            { cx: 66, cy: 52, rx: 8, ry: 18, op: 0.44 }
+          ]
+        },
+        {
+          url: 'https://upload.wikimedia.org/wikipedia/commons/5/5f/Chouju_1st_scroll-06.jpg',
+          w: 3803, h: 407,
+          caption: '第19〜23紙：双六盤と猿僧正の法会',
+          tintBlobs: [
+            { cx: 16, cy: 56, rx: 9, ry: 22, fill: '#E69844', op: 0.46 },
+            { cx: 18, cy: 70, rx: 9, ry: 16, fill: '#7D848B', op: 0.42 },
+            { cx: 36, cy: 56, rx: 10, ry: 22, fill: '#9E683F', op: 0.48 },
+            { cx: 37, cy: 44, rx: 4, ry: 9, fill: '#D94B43', op: 0.38 },
+            { cx: 56, cy: 50, rx: 11, ry: 26, fill: '#A8C943', op: 0.50 },
+            { cx: 56, cy: 56, rx: 7, ry: 18, fill: '#4AB4B8', op: 0.52 },
+            { cx: 74, cy: 60, rx: 10, ry: 22, fill: '#2FA345', op: 0.50 },
+            { cx: 88, cy: 58, rx: 9, ry: 22, fill: '#8E7458', op: 0.44 }
+          ],
+          lightBlobs: [
+            { cx: 27, cy: 56, rx: 7, ry: 18, op: 0.44 },
+            { cx: 66, cy: 58, rx: 7, ry: 18, op: 0.44 }
+          ]
+        }
+      ];
+
+      // Natural left-to-right DOM order so scrolling right-to-left (reverse of prior direction) flows seamlessly 01 -> 06
+      const EMAKI_DOM_ORDER = REAL_EMAKI_STRIPS.slice();
+
+      const emakiState = {
+        playing: true,
+        speed: 1,
+        progressNorm: 0.0,
+        lastTs: 0,
+        rafId: null
+      };
+
+      function buildStripTintSvg(strip, idx) {
+        const filterId = `emakiBlur-${idx}`;
+        const lightFilterId = `emakiLightBlur-${idx}`;
+        const blobs = (strip.tintBlobs || []).map(b =>
+          `<ellipse cx="${b.cx}%" cy="${b.cy}%" rx="${b.rx}%" ry="${b.ry}%" fill="${b.fill}" fill-opacity="${b.op}" />`
+        ).join('');
+        const lights = (strip.lightBlobs || []).map(b =>
+          `<ellipse cx="${b.cx}%" cy="${b.cy}%" rx="${b.rx}%" ry="${b.ry}%" fill="#ffffff" fill-opacity="${b.op}" />`
+        ).join('');
+        return `
+          <svg class="emaki-color-layer pointer-events-none absolute inset-0 w-full h-full transition-opacity duration-500" style="mix-blend-mode: multiply;" preserveAspectRatio="none">
+            <defs>
+              <filter id="${filterId}" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="11" />
+              </filter>
+            </defs>
+            <g filter="url(#${filterId})">${blobs}</g>
+          </svg>
+          <svg class="emaki-color-layer pointer-events-none absolute inset-0 w-full h-full transition-opacity duration-500" style="mix-blend-mode: screen;" preserveAspectRatio="none">
+            <defs>
+              <filter id="${lightFilterId}" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="10" />
+              </filter>
+            </defs>
+            <g filter="url(#${lightFilterId})">${lights}</g>
+          </svg>
+        `;
+      }
+
+      function applyEmakiColorizeState() {
+        const on = !!(state.rules && state.rules.emakiColorize);
+        document.querySelectorAll('.emaki-color-layer').forEach(el => {
+          el.style.opacity = on ? '1' : '0';
+        });
+      }
+
+      function buildEmakiTrack(trackEl, viewportEl) {
+        if (!trackEl) return;
+        const h = (viewportEl && viewportEl.clientHeight > 20) ? viewportEl.clientHeight : 320;
+        const makeCopy = copyIdx => EMAKI_DOM_ORDER.map((strip, sIdx) => {
+          const calcW = Math.round(h * (strip.w / strip.h));
+          return `
+            <div class="emaki-panel relative h-full shrink-0 overflow-hidden" data-ratio="${(strip.w / strip.h).toFixed(4)}" style="width: ${calcW}px;">
+              <img
+                src="${strip.url}"
+                alt="${strip.caption}"
+                referrerpolicy="no-referrer"
+                loading="eager"
+                decoding="async"
+                draggable="false"
+                class="w-full h-full max-w-none block object-fill"
+              />
+              ${buildStripTintSvg(strip, `${copyIdx}-${sIdx}`)}
+            </div>
+          `;
+        }).join('');
+        trackEl.innerHTML = makeCopy(0) + makeCopy(1);
+        applyEmakiColorizeState();
+      }
+
+      function syncEmakiPanelWidths(viewportEl, trackEl) {
+        if (!viewportEl || !trackEl) return;
+        const h = viewportEl.clientHeight;
+        if (h < 10) return;
+        if (trackEl.dataset.lastH === String(h)) return;
+        trackEl.dataset.lastH = String(h);
+        trackEl.querySelectorAll('.emaki-panel[data-ratio]').forEach(panel => {
+          const r = Number(panel.dataset.ratio) || 6;
+          panel.style.width = `${Math.round(h * r)}px`;
+        });
+      }
+
+      function applyEmakiTransform(viewportEl, trackEl, norm) {
+        if (!viewportEl || !trackEl) return;
+        const h = viewportEl.clientHeight;
+        const vw = viewportEl.clientWidth;
+        if (h < 10 || vw < 10) return;
+        syncEmakiPanelWidths(viewportEl, trackEl);
+        const copyWidth = REAL_EMAKI_STRIPS.reduce((acc, s) => acc + Math.round(h * (s.w / s.h)), 0);
+        if (copyWidth <= 0) return;
+        // Scroll right-to-left seamlessly across 2 identical copies
+        const n = ((norm % 1) + 1) % 1;
+        const x = -(copyWidth * n);
+        trackEl.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+      }
+
+      function emakiLoop(ts) {
+        if (!emakiState.lastTs) emakiState.lastTs = ts;
+        const dt = Math.min(0.05, (ts - emakiState.lastTs) / 1000);
+        emakiState.lastTs = ts;
+
+        if (emakiState.playing) {
+          // Even more serene scroll pace: ~420 seconds for the entire 11.5m scroll at default speed
+          emakiState.progressNorm = (emakiState.progressNorm + (dt * emakiState.speed) / 420) % 1;
+        }
+
+        if (currentView === 'home') {
+          applyEmakiTransform(
+            document.getElementById('emakiScrollViewport'),
+            document.getElementById('emakiScrollTrack'),
+            emakiState.progressNorm
+          );
+        }
+        emakiState.rafId = requestAnimationFrame(emakiLoop);
+      }
+
+      function startEmakiLoop() {
+        emakiState.speed = (state.rules && state.rules.emakiSpeed) || 1;
+        buildEmakiTrack(document.getElementById('emakiScrollTrack'), document.getElementById('emakiScrollViewport'));
+        emakiState.progressNorm = 0.0;
+        if (emakiState.rafId) cancelAnimationFrame(emakiState.rafId);
+        emakiState.lastTs = 0;
+        emakiState.rafId = requestAnimationFrame(emakiLoop);
+      }
+
+      function bindEmakiEvents() {
+        const stage = document.getElementById('emakiStageWrapper');
+        if (stage) {
+          stage.addEventListener('click', () => {
+            emakiState.playing = !emakiState.playing;
+            showToast(emakiState.playing ? '絵巻のスクロールを再開しました' : '絵巻を一時停止しました（クリックで再開）');
+          });
+        }
+        const colChk = document.getElementById('emakiColorizeCheck');
+        if (colChk) {
+          colChk.addEventListener('change', () => {
+            state.rules.emakiColorize = colChk.checked;
+            saveState();
+            applyEmakiColorizeState();
+            showToast(colChk.checked ? '絵巻の淡彩カラーをONにしました' : '絵巻を原本の墨画表示（OFF）にしました');
+          });
+        }
+        const spdSel = document.getElementById('emakiSpeedSelect');
+        if (spdSel) {
+          spdSel.addEventListener('change', () => {
+            state.rules.emakiSpeed = Number(spdSel.value) || 1;
+            emakiState.speed = state.rules.emakiSpeed;
+            saveState();
+            showToast('絵巻のスピードを変更しました');
+          });
+        }
+      }
+
       window.addEventListener('DOMContentLoaded', () => {
         bindEvents();
+        bindEmakiEvents();
         renderHeaderCrest();
         updateCountdown();
         if (countdownTimerId) clearInterval(countdownTimerId);
         countdownTimerId = setInterval(updateCountdown, 1000);
         switchView('home');
+        startEmakiLoop();
       });
     })();
   </script>
