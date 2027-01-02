@@ -773,8 +773,8 @@
                   <input id="bonusMaxInput" type="number" min="5" max="200" step="5" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-bold tabular-nums" />
                 </div>
                 <div>
-                  <label for="bonusDailyRoundsInput" class="block text-xs font-bold text-gray-600 mb-1">1日想定試合数</label>
-                  <input id="bonusDailyRoundsInput" type="number" min="5" max="200" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-bold tabular-nums" />
+                  <label for="bonusTargetMeanInput" class="block text-xs font-bold text-gray-600 mb-1">目標期待値 (倍)</label>
+                  <input id="bonusTargetMeanInput" type="number" min="5" max="200" step="1" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-bold tabular-nums" />
                 </div>
               </div>
 
@@ -1256,7 +1256,7 @@
             chancePercent: 25,
             minMultiplier: 5,
             maxMultiplier: 10,
-            dailyExpectedRounds: 38,
+            targetMean: 25,
             autoMultiply: true,
             armedMultiplier: 1,
             history: []
@@ -1289,7 +1289,11 @@
           const parsed = JSON.parse(raw);
           if (!parsed || !Array.isArray(parsed.members)) return createDefaultState();
           if (!parsed.bonus) parsed.bonus = createDefaultState().bonus;
-          if (typeof parsed.bonus.dailyExpectedRounds !== 'number') parsed.bonus.dailyExpectedRounds = 38;
+          if (typeof parsed.bonus.targetMean !== 'number' || !Number.isFinite(parsed.bonus.targetMean)) {
+            const minM = Math.max(5, Number(parsed.bonus.minMultiplier) || 5);
+            const maxM = Math.max(minM, Number(parsed.bonus.maxMultiplier) || 10);
+            parsed.bonus.targetMean = Math.round(Math.max(minM + 0.21 * (maxM - minM), maxM * 0.25));
+          }
           if (typeof parsed.bonus.autoMultiply !== 'boolean') parsed.bonus.autoMultiply = true;
           if (typeof parsed.rules.entryFee !== 'number') parsed.rules.entryFee = 500;
           if (typeof parsed.rules.championPrize !== 'number') parsed.rules.championPrize = 2000;
@@ -1364,35 +1368,29 @@
         for (let v = minM; v <= maxM; v += 5) values.push(v);
         const count = values.length;
 
-        const dailyRounds = Math.max(5, Number(src.dailyExpectedRounds) || 38);
-        const chance = Math.max(1, Number(src.chancePercent) || 25) / 100;
-        const expectedSpinsPerDay = Math.max(1, dailyRounds * chance);
-
         if (count === 1) {
           return {
             items: [{ mult: minM, prob: 1 }],
-            expectedSpinsPerDay,
             expectedMean: minM,
-            maxDailyHitProb: 1
+            clampedTargetMean: minM
           };
         }
 
-        // Target mean: ~25% of max (e.g. min=5, max=100 -> exact mean = 25.0x), strictly below uniform midpoint
-        const uniformMean = (minM + maxM) / 2;
-        const targetMean = Math.min(
-          uniformMean - 0.05,
-          Math.max(minM + 0.21 * (maxM - minM), maxM * 0.25)
-        );
+        const defaultTarget = Math.max(minM + 0.21 * (maxM - minM), maxM * 0.25);
+        const rawTarget = Number(src.targetMean);
+        const requested = Number.isFinite(rawTarget) && rawTarget > 0 ? rawTarget : defaultTarget;
+        const targetMean = Math.min(maxM - 0.1, Math.max(minM + 0.1, requested));
 
-        // Solve geometric decay w_i = r^i (0 < r < 1) via bisection so E[M] == targetMean
-        let lo = 0.0001;
-        let hi = 0.9999;
-        for (let iter = 0; iter < 60; iter++) {
+        // Solve geometric weight w_i = exp(k * i) via bisection on k so E[M] == targetMean (works for any mean in (minM, maxM))
+        let lo = -10;
+        let hi = 10;
+        for (let iter = 0; iter < 65; iter++) {
           const mid = (lo + hi) / 2;
+          const shift = mid > 0 ? mid * (count - 1) : 0;
           let sumW = 0;
           let sumWM = 0;
           for (let i = 0; i < count; i++) {
-            const w = Math.pow(mid, i);
+            const w = Math.exp(mid * i - shift);
             sumW += w;
             sumWM += w * values[i];
           }
@@ -1401,11 +1399,12 @@
           else hi = mid;
         }
 
-        const r = (lo + hi) / 2;
+        const k = (lo + hi) / 2;
+        const shift = k > 0 ? k * (count - 1) : 0;
         const weights = [];
         let totalW = 0;
         for (let i = 0; i < count; i++) {
-          const w = Math.pow(r, i);
+          const w = Math.exp(k * i - shift);
           weights.push(w);
           totalW += w;
         }
@@ -1414,9 +1413,7 @@
           prob: w / totalW
         }));
         const expectedMean = items.reduce((acc, it) => acc + it.mult * it.prob, 0);
-        const pMax = items[items.length - 1].prob;
-        const maxDailyHitProb = 1 - Math.pow(1 - pMax, expectedSpinsPerDay);
-        return { items, expectedSpinsPerDay, expectedMean, maxDailyHitProb };
+        return { items, expectedMean, clampedTargetMean: targetMean };
       }
 
       function rollWeightedMultiplier() {
@@ -2435,12 +2432,12 @@
         if (useLiveInputs) {
           const minVal = snapToFive(document.getElementById('bonusMinInput').value, 5);
           const maxVal = Math.max(minVal, snapToFive(document.getElementById('bonusMaxInput').value, minVal));
-          const dailyVal = Math.max(5, Number(document.getElementById('bonusDailyRoundsInput').value) || 38);
+          const targetVal = Number(document.getElementById('bonusTargetMeanInput').value);
           const chanceVal = Math.max(1, Number(document.getElementById('bonusChanceRange').value) || 25);
           params = {
             minMultiplier: minVal,
             maxMultiplier: maxVal,
-            dailyExpectedRounds: dailyVal,
+            targetMean: Number.isFinite(targetVal) && targetVal > 0 ? targetVal : undefined,
             chancePercent: chanceVal
           };
         }
@@ -2469,10 +2466,11 @@
           `).join('');
         } else {
           const first = dist.items[0];
-          const mid = dist.items[Math.floor(dist.items.length / 2)];
+          const midVal = Math.round((first.mult + maxItem.mult) / 2 / 5) * 5;
+          const upperSum = dist.items.filter(it => it.mult >= midVal).reduce((acc, it) => acc + it.prob, 0);
           chipsEl.innerHTML = `
             <span class="px-2 py-0.5 rounded-md bg-white border border-gray-200 font-bold text-gray-700">最小 ×${first.mult}: ${(first.prob * 100).toFixed(1)}%</span>
-            <span class="px-2 py-0.5 rounded-md bg-white border border-gray-200 font-bold text-gray-700">中間 ×${mid.mult}: ${(mid.prob * 100).toFixed(1)}%</span>
+            <span class="px-2 py-0.5 rounded-md bg-white border border-gray-200 font-bold text-gray-700">×${midVal}以上合計: ${(upperSum * 100).toFixed(1)}%</span>
             <span class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-300 font-black text-red-700">最大 ×${maxItem.mult}: ${(maxItem.prob * 100).toFixed(2)}%</span>
           `;
         }
@@ -2485,7 +2483,7 @@
         document.getElementById('bonusChanceLabel').textContent = `${b.chancePercent}%`;
         document.getElementById('bonusMinInput').value = b.minMultiplier;
         document.getElementById('bonusMaxInput').value = b.maxMultiplier;
-        document.getElementById('bonusDailyRoundsInput').value = b.dailyExpectedRounds;
+        document.getElementById('bonusTargetMeanInput').value = b.targetMean ?? Math.round(computeBonusDistribution(b).expectedMean);
 
         updateBonusProbPreview(false);
 
@@ -3142,7 +3140,7 @@
           </div>
           <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
             <p class="font-extrabold text-gray-900 mb-1">2. ボーナスアップ変革の抽選＆確率分布仕様</p>
-            <p>ランダム発動がONのとき、毎局記録後に<strong>${state.bonus.chancePercent}%</strong>でボーナス局が発動し、ポップアップ通知が表示されます。ガチャは高倍率ほどレアになる幾何減衰分布を採用しており、現在の設定（${state.bonus.minMultiplier}〜${state.bonus.maxMultiplier}倍 / 1日想定${state.bonus.dailyExpectedRounds}試合・ガチャ約${dist.expectedSpinsPerDay.toFixed(1)}回）では、5倍刻みで排出され、期待平均は<strong>約${dist.expectedMean.toFixed(1)}倍</strong>（最小<strong>×${minIt.mult}倍：${(minIt.prob * 100).toFixed(1)}%</strong>、最大<strong>×${maxIt.mult}倍：${(maxIt.prob * 100).toFixed(2)}%</strong>）となるよう後半ほど確率が下がる傾斜分布になっています。</p>
+            <p>ランダム発動がONのとき、毎局記録後に<strong>${state.bonus.chancePercent}%</strong>でボーナス局が発動し、ポップアップ通知が表示されます。ガチャは5倍刻みで排出され、設定した目標期待値に合わせて確率分布を自動算出します。現在の設定（${state.bonus.minMultiplier}〜${state.bonus.maxMultiplier}倍 / 目標期待値 ${state.bonus.targetMean ?? Math.round(dist.expectedMean)}倍）では、期待平均が<strong>約${dist.expectedMean.toFixed(1)}倍</strong>（最小<strong>×${minIt.mult}倍：${(minIt.prob * 100).toFixed(1)}%</strong>、最大<strong>×${maxIt.mult}倍：${(maxIt.prob * 100).toFixed(2)}%</strong>）となっています。</p>
           </div>
           <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
             <p class="font-extrabold text-gray-900 mb-1">3. ボーナス倍率のスコア計算方式</p>
@@ -3594,20 +3592,25 @@
           document.getElementById('bonusChanceLabel').textContent = `${e.target.value}%`;
           updateBonusProbPreview(true);
         });
-        ['bonusMinInput', 'bonusMaxInput', 'bonusDailyRoundsInput'].forEach(id => {
+        ['bonusMinInput', 'bonusMaxInput', 'bonusTargetMeanInput'].forEach(id => {
           document.getElementById(id).addEventListener('input', () => updateBonusProbPreview(true));
         });
         document.getElementById('saveBonusConfigBtn').addEventListener('click', () => {
           const minM = snapToFive(document.getElementById('bonusMinInput').value, 5);
           const maxM = Math.max(minM, snapToFive(document.getElementById('bonusMaxInput').value, 10));
+          const rawTarget = Number(document.getElementById('bonusTargetMeanInput').value);
+          const defaultTarget = Math.round(Math.max(minM + 0.21 * (maxM - minM), maxM * 0.25));
+          const clampedTarget = Number.isFinite(rawTarget) && rawTarget > 0
+            ? Math.min(maxM, Math.max(minM, Math.round(rawTarget)))
+            : defaultTarget;
           state.bonus.randomEnabled = document.getElementById('bonusRandomToggle').checked;
           state.bonus.chancePercent = Number(document.getElementById('bonusChanceRange').value) || 25;
           state.bonus.minMultiplier = minM;
           state.bonus.maxMultiplier = maxM;
-          state.bonus.dailyExpectedRounds = Math.max(5, Number(document.getElementById('bonusDailyRoundsInput').value) || 38);
+          state.bonus.targetMean = clampedTarget;
           saveState();
           renderBonus();
-          showToast('ボーナスアップ設定を保存しました');
+          showToast(`ボーナスアップ設定を保存しました（目標期待値 ${clampedTarget}倍）`);
         });
 
         // History & Stats
